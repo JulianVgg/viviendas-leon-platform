@@ -6,11 +6,12 @@ import { requireDirectora } from '../auth/require-directora.middleware.js'
 import { validarFiltrosSemestrales } from '../reports/semester.rules.js'
 import { obtenerProduccionSemestral } from '../reports/semester.service.js'
 import { construirExcelControlFinanciero } from '../reports/semester.excel-views.js'
+import { requireContador } from '../finance/finance.access.js'
 
 export const auditRouter = Router()
 // La bitácora operativa es exclusiva de Dirección.
-// Contadora interna y Auditor consultan una vista financiera separada y de solo lectura.
-auditRouter.get('/control-financiero', requirePermission('PANTALLA_CONTROL_FINANCIERO'), async (req, res, next) => {
+// Consulta histórica de ventas agrícolas: exclusivamente Contador.
+auditRouter.get('/control-financiero', requireContador, requirePermission('PANTALLA_CONTROL_FINANCIERO'), async (req, res, next) => {
   try {
     const filtros = validarFiltrosSemestrales(req.query)
     const informe = await obtenerProduccionSemestral(filtros)
@@ -39,7 +40,7 @@ auditRouter.get('/control-financiero', requirePermission('PANTALLA_CONTROL_FINAN
   }
 })
 
-auditRouter.get('/control-financiero.xlsx', requirePermission('PANTALLA_CONTROL_FINANCIERO'), async (req, res, next) => {
+auditRouter.get('/control-financiero.xlsx', requireContador, requirePermission('PANTALLA_CONTROL_FINANCIERO'), async (req, res, next) => {
   try {
     const filtros = validarFiltrosSemestrales(req.query)
     const informe = await obtenerProduccionSemestral(filtros)

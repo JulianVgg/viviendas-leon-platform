@@ -6,9 +6,12 @@ import { Prisma } from '../../generated/prisma/client.js'
 import { getPrismaClient } from '../../config/prisma.js'
 import { requirePermission, esDireccionGeneral } from '../auth/require-permission.middleware.js'
 import { getAuthenticatedUser } from '../auth/auth.service.js'
+import { requireContador } from './finance.access.js'
 import { FIN_TYPES, isFinType, validAmount, validDay, validMonth, textField, positiveId, externalTotals } from './finance.rules.js'
 
 export const financeRouter = Router()
+// Primero se verifica el rol real: requirePermission por sí solo permite a Dirección.
+financeRouter.use(requireContador)
 type Account = { id: number; tipo: string; nombre: string; referencia: string | null; saldoInicial: string; fechaApertura: string; activo: boolean; saldo: string; movimientos: number }
 type Movement = { id: number; cuentaId: number; subcuentaId: number | null; subcuenta: string | null; categoria: string | null; categoriaId: number | null; fecha: string; tipo: string; importe: string; descripcion: string; referencia: string | null; beneficiario: string | null; trasladoId: string | null; creadoEn: string; anuladoEn: string | null; tieneComprobante: boolean }
 type Subaccount = { id: number; nombre: string; saldoInicial: string; activa: boolean; saldo: string }
@@ -291,7 +294,7 @@ financeRouter.post('/:tipo/cuentas/:id/movimientos',requirePermission('FINANZAS_
   const beneficiary=textField(req.body?.beneficiario,120,tipoCuenta==='BANCO')
   const catId=req.body?.categoriaId == null ? null : positiveId(req.body.categoriaId)
   const subId=req.body?.subcuentaId == null ? null : positiveId(req.body.subcuentaId)
-  if(!id || !['INGRESO','EGRESO'].includes(tipo) || !validAmount(amount) || !validDay(date) || !description || reference===null || beneficiary===null || (tipoCuenta==='BANCO' && !beneficiary) || !catId || (tipoCuenta==='FONDO_MEDICO' && !subId) || (tipoCuenta!=='FONDO_MEDICO' && subId)) {error(res,'Revisa los datos del movimiento.');return}
+  if(!id || !['INGRESO','EGRESO'].includes(tipo) || !validAmount(amount) || !validDay(date) || !description || reference===null || (tipoCuenta==='FONDO_MEDICO' && !reference) || beneficiary===null || (tipoCuenta==='BANCO' && !beneficiary) || !catId || (tipoCuenta==='FONDO_MEDICO' && !subId) || (tipoCuenta!=='FONDO_MEDICO' && subId)) {error(res,'Revisa los datos del movimiento.');return}
   try {
     const created=await db().$transaction(async tx=>{
       const accounts=await tx.$queryRaw<Array<{id:number;activo:boolean;fechaApertura:string}>>`SELECT id,activo,fecha_apertura::text AS "fechaApertura" FROM fin_cuenta WHERE id=${id} AND tipo=${tipoCuenta} FOR UPDATE`
@@ -406,6 +409,13 @@ async function exportLedger(req: import('express').Request, res: import('express
         (s.saldo_inicial + COALESCE((SELECT SUM(CASE WHEN m.tipo='INGRESO' THEN m.importe ELSE -m.importe END)
          FROM fin_movimiento m WHERE m.subcuenta_id=s.id AND m.anulado_en IS NULL AND m.fecha < ${period.start}::date),0))::text AS "saldoAnterior"
         FROM fin_subcuenta s WHERE s.cuenta_id=${id} ORDER BY s.nombre,s.id`
+    }
+    if (tipo==='FONDO_MEDICO') {
+      if (!subaccounts.length) {error(res,'Agrega al menos una subcuenta médica para generar el libro.',409);return}
+      const ids = new Set(subaccounts.map(s=>s.id))
+      if (rows.some(m=>!m.anuladoEn && (m.subcuentaId===null || !ids.has(m.subcuentaId)))) {
+        error(res,'Hay movimientos médicos sin subcuenta válida. Revisa los registros antes de exportar.',409);return
+      }
     }
     const kind = tipoRuta as 'bancos'|'caja-chica'|'fondos-medicos'
     const bytes = format==='pdf' ? makeLedgerPdf(kind,period.month,cuenta,previous.saldo,rows,subaccounts)

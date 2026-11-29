@@ -2,6 +2,7 @@ import { getPrismaClient } from '../../config/prisma.js'
 import type { AuthenticatedUser } from '../auth/auth.service.js'
 import { esDireccionGeneral } from '../auth/require-permission.middleware.js'
 import { FIN_TYPES } from '../finance/finance.rules.js'
+import { esCuentaContador } from '../finance/finance.access.js'
 import { fechaHoyGuatemala } from '../visits/visit-schedule.rules.js'
 export async function contextoOperativo(usuario: AuthenticatedUser, meses: number) {
   const db = getPrismaClient()
@@ -10,7 +11,9 @@ export async function contextoOperativo(usuario: AuthenticatedUser, meses: numbe
   const hoy = fechaHoyGuatemala()
   const inicio = new Date(`${hoy.slice(0,7)}-01T12:00:00Z`); inicio.setUTCMonth(inicio.getUTCMonth() - meses + 1)
   const fin = new Date(`${hoy}T23:59:59Z`)
-  const tiposFinanzas = Object.values(FIN_TYPES).filter(t => puede('PANTALLA_CONTROL_FINANCIERO') && puede(t.permission)).map(t => t.code)
+  const tiposFinanzas = esCuentaContador(usuario.roles)
+    ? Object.values(FIN_TYPES).filter(t => usuario.permisos.includes('PANTALLA_CONTROL_FINANCIERO') && usuario.permisos.includes(t.permission)).map(t => t.code)
+    : []
   const [visitas, huertos, familias, compromisos, usuarios, finanzas] = await Promise.all([
     db.visita.findMany({ where: { estado: 'PROGRAMADA' }, select: { id: true, familiaId: true, usuarioResponsableId: true, fecha: true, estado: true }, orderBy: [{ fecha: 'asc' }, { id: 'asc' }], take: 100 }),
     puede('PANTALLA_HUERTOS','HUERTOS_READ','PANTALLA_HUERTOS_LISTA') ? db.huerto.findMany({ select: { id: true, familiaId: true, estado: true, entornoCultivo: true, modalidadesProductivas: true }, orderBy: { id: 'asc' }, take: 100 }) : [],

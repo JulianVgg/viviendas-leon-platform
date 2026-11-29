@@ -380,7 +380,7 @@ export default function RolesPermisosPage() {
                   <p className="font-semibold text-gray-900 dark:text-white">Permisos de {rolSeleccionado.nombre}</p>
                   <p className="mt-1 text-sm text-gray-500">Marca las pantallas y luego presiona Guardar permisos. Dashboard y Mi perfil son accesos personales fijos.</p>
                   <div className="mt-5 space-y-4">
-                    {GRUPOS.map((grupo) => {
+                    {GRUPOS.filter(grupo => grupo.titulo !== 'Control financiero' || rolSeleccionado.nombre.trim().toLowerCase() === 'contador').map((grupo) => {
                       const modificables = grupo.pantallas.filter((pantalla) => !pantalla.fija)
                       const cuenta = grupo.pantallas.filter((pantalla) => pantalla.fija || codigosSeleccionados.includes(pantalla.codigo)).length
                       const todosMarcados = modificables.length > 0 && modificables.every((pantalla) => codigosSeleccionados.includes(pantalla.codigo))

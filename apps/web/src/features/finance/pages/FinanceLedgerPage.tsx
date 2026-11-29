@@ -6,7 +6,7 @@ import Card, { CardBody, CardHeader } from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Dialog from '@/components/ui/Dialog'
 import { useAuth } from '@/features/auth/AuthProvider'
-import { isDireccionGeneral } from '@/features/auth/screenPermissions'
+import { esContador } from '@/features/auth/screenPermissions'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { cancelMovement, createAccount, createMovement, createSubaccount, createTransfer, download, getAccount, getAccounts, getCategories, getLedger, uploadProof } from '../services/financeApi'
 import type { Account, Category, FinanceType, Ledger, Subaccount } from '../services/financeApi'
@@ -27,8 +27,8 @@ const firstLine=(v:unknown)=>v instanceof Error?v.message:'No fue posible comple
 export default function FinanceLedgerPage({tipo}:{tipo:FinanceType}){
   const config=TYPES[tipo]
   const {usuario}=useAuth();const online=useOnlineStatus()
-  const canWrite=Boolean(usuario && (isDireccionGeneral(usuario)||usuario.permisos.includes('FINANZAS_WRITE')))
-  const canCancel=Boolean(usuario && (isDireccionGeneral(usuario)||usuario.permisos.includes('FINANZAS_ANULAR')))
+  const canWrite=Boolean(usuario && esContador(usuario) && usuario.permisos.includes('FINANZAS_WRITE'))
+  const canCancel=Boolean(usuario && esContador(usuario) && usuario.permisos.includes('FINANZAS_ANULAR'))
   const [accounts,setAccounts]=useState<Account[]>([])
   const [accountId,setAccountId]=useState<number|null>(null)
   const [detail,setDetail]=useState<(Account&{subcuentas:Subaccount[]})|null>(null)
@@ -169,7 +169,7 @@ export default function FinanceLedgerPage({tipo}:{tipo:FinanceType}){
       </CardBody>
     </Card>
     {detail&&accountId&&<>
-      {tipo==='fondos-medicos'&&<Card><CardHeader title="Subcuentas médicas" description="Saldos separados por persona"/>
+      {tipo==='fondos-medicos'&&<Card><CardHeader title="Subcuentas médicas" description="Saldos por persona y columnas del libro"/>
         <CardBody className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{detail.subcuentas.map(s=><div key={s.id} className="rounded-xl border border-gray-200 p-4 dark:border-gray-700"><p className="text-sm font-medium dark:text-white">{s.nombre}</p><strong className="mt-1 block dark:text-white">{money(s.saldo)}</strong></div>)}</div>
           {canWrite&&<form className="flex flex-col gap-2 sm:flex-row sm:items-end" onSubmit={e=>{e.preventDefault();saveSubaccount()}}>
@@ -187,8 +187,8 @@ export default function FinanceLedgerPage({tipo}:{tipo:FinanceType}){
             <label className="space-y-1 text-sm">Importe (Q)<input type="number" min="0.01" step="0.01" required className={input} value={movementDraft.importe} onChange={e=>setMovementDraft(v=>({...v,importe:e.target.value}))}/></label>
             <label className="space-y-1 text-sm">Categoría<select required className={input} value={movementDraft.categoriaId} onChange={e=>setMovementDraft(v=>({...v,categoriaId:e.target.value}))}><option value="">Seleccionar</option>{availableCategories.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>
             {tipo==='fondos-medicos'&&<label className="space-y-1 text-sm">Subcuenta<select required className={input} value={movementDraft.subcuentaId} onChange={e=>setMovementDraft(v=>({...v,subcuentaId:e.target.value}))}><option value="">Seleccionar</option>{detail.subcuentas.filter(s=>s.activa).map(s=><option key={s.id} value={s.id}>{s.nombre}</option>)}</select></label>}
-            <label className="space-y-1 text-sm">Número de documento<input className={input} maxLength={80} value={movementDraft.referencia} onChange={e=>setMovementDraft(v=>({...v,referencia:e.target.value}))}/></label>
-            <label className="space-y-1 text-sm">Beneficiario{tipo==='bancos'?' *':''}<input required={tipo==='bancos'} className={input} maxLength={120} value={movementDraft.beneficiario} onChange={e=>setMovementDraft(v=>({...v,beneficiario:e.target.value}))}/></label>
+            <label className="space-y-1 text-sm">Número de documento{tipo==='fondos-medicos'?' *':''}<input required={tipo==='fondos-medicos'} className={input} maxLength={80} value={movementDraft.referencia} onChange={e=>setMovementDraft(v=>({...v,referencia:e.target.value}))}/></label>
+            {tipo!=='fondos-medicos'&&<label className="space-y-1 text-sm">Beneficiario{tipo==='bancos'?' *':''}<input required={tipo==='bancos'} className={input} maxLength={120} value={movementDraft.beneficiario} onChange={e=>setMovementDraft(v=>({...v,beneficiario:e.target.value}))}/></label>}
             <label className="space-y-1 text-sm sm:col-span-2 xl:col-span-3">Descripción<textarea required rows={4} className={`${input} min-h-28 resize-y leading-relaxed`} maxLength={500} value={movementDraft.descripcion} onChange={e=>setMovementDraft(v=>({...v,descripcion:e.target.value}))} placeholder="Describe el movimiento con todos los detalles necesarios"/></label>
             <div className="flex items-end"><Button type="submit" disabled={saving||!online}><Plus size={16}/> Guardar movimiento</Button></div>
           </form>

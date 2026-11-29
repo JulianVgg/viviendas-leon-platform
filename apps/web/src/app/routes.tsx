@@ -43,7 +43,6 @@ import EstablecerPasswordPage from '@/features/auth/pages/EstablecerPasswordPage
 // AUTH-04: Perfil del usuario autenticado
 import MiPerfilPage from '@/features/profile/pages/MiPerfilPage'
 import AuditLogPage from '@/features/audit/pages/AuditLogPage'
-import ControlFinancieroPage from '@/features/audit/pages/ControlFinancieroPage'
 import FinanceLedgerPage from '@/features/finance/pages/FinanceLedgerPage'
 import FinanceMonthlyPage from '@/features/finance/pages/FinanceMonthlyPage'
 import AuditLandingPage from '@/features/audit/pages/AuditLandingPage'
@@ -331,7 +330,7 @@ export default function AppRoutes() {
           {/* Auditoría: el API valida los permisos en cada consulta. */}
           <Route path="auditoria" element={<AuditLandingPage />} />
           <Route path="auditoria/bitacora" element={<AuditLogPage />} />
-          <Route path="auditoria/control-financiero" element={<ControlFinancieroPage />} />
+          <Route path="auditoria/control-financiero" element={<Navigate to="/finanzas/bancos" replace />} />
 
         </Route>
       </Route>

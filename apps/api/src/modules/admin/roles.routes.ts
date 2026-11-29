@@ -10,6 +10,15 @@ function errorUnico(error: unknown): boolean {
   return Boolean(error && typeof error === 'object' && 'code' in error && error.code === 'P2002')
 }
 
+const rolRetirado = (nombre: string) => ['auditor', 'contadora interna'].includes(
+  nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase(),
+)
+
+const CODIGOS_FINANCIEROS = new Set([
+  'PANTALLA_CONTROL_FINANCIERO', 'PANTALLA_FINANZAS_BANCOS', 'PANTALLA_FINANZAS_CAJA',
+  'PANTALLA_FINANZAS_MEDICOS', 'PANTALLA_FINANZAS_INFORME', 'FINANZAS_WRITE', 'FINANZAS_ANULAR',
+])
+
 function idsValidos(entrada: unknown): entrada is number[] {
   return Array.isArray(entrada) && entrada.length <= 500 &&
     entrada.every((id) => Number.isSafeInteger(id) && id > 0) &&
@@ -20,6 +29,7 @@ function idsValidos(entrada: unknown): entrada is number[] {
 rolesRouter.get('/', async (_req, res, next) => {
   try {
     const roles = await getPrismaClient().rol.findMany({
+      where: { nombre: { notIn: ['Auditor', 'Contadora interna'] } },
       orderBy: { nombre: 'asc' },
       include: { permisos: { include: { permiso: true } } },
     })
@@ -47,6 +57,10 @@ rolesRouter.post('/', async (req, res, next) => {
       (descripcion != null && typeof descripcion !== 'string') ||
       (typeof descripcion === 'string' && descripcion.length > 500)) {
       res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Ingresa un nombre de rol válido.' } })
+      return
+    }
+    if (rolRetirado(nombre)) {
+      res.status(400).json({ error: { code: 'RETIRED_ROLE', message: 'Este rol fue reemplazado por Contador.' } })
       return
     }
     if (esDireccionGeneral([nombre.trim()])) {
@@ -109,6 +123,10 @@ rolesRouter.patch('/:id', async (req, res, next) => {
       res.status(404).json({ error: { code: 'ROLE_NOT_FOUND', message: 'El rol no existe.' } })
       return
     }
+    if (rolRetirado(rol.nombre) || rolRetirado(nombre)) {
+      res.status(403).json({ error: { code: 'RETIRED_ROLE', message: 'Este rol ya no está disponible.' } })
+      return
+    }
     const actorId = req.session.userId
     const actor = actorId ? await getAuthenticatedUser(actorId) : null
     if (esDireccionGeneral([rol.nombre]) && (!actor || !esDireccionGeneral(actor.roles))) {
@@ -157,10 +175,17 @@ rolesRouter.put('/:id/permisos', async (req, res, next) => {
     const resultado = await prisma.$transaction(async (tx) => {
       const rol = await tx.rol.findUnique({ where: { id: rolId } })
       if (!rol) return 'NOT_FOUND'
+      if (rolRetirado(rol.nombre)) return 'RETIRED_ROLE'
       // Solo Dirección general puede editar los permisos de su propio rol.
       if (esDireccionGeneral([rol.nombre]) && !actorEsDireccion) return 'PROTECTED_ROLE'
       const existentes = await tx.permiso.count({ where: { id: { in: permisoIds } } })
       if (existentes !== permisoIds.length) return 'INVALID_PERMISSIONS'
+      if (rol.nombre.trim().toLowerCase() !== 'contador' && permisoIds.length) {
+        const reservados = await tx.permiso.count({
+          where: { id: { in: permisoIds }, codigo: { in: [...CODIGOS_FINANCIEROS] } },
+        })
+        if (reservados > 0) return 'RESERVED_PERMISSION'
+      }
 
       await tx.rolPermiso.deleteMany({ where: { rolId } })
       if (permisoIds.length) {
@@ -171,6 +196,10 @@ rolesRouter.put('/:id/permisos', async (req, res, next) => {
 
     if (resultado === 'NOT_FOUND') {
       res.status(404).json({ error: { code: 'ROLE_NOT_FOUND', message: 'El rol no existe.' } })
+      return
+    }
+    if (resultado === 'RETIRED_ROLE' || resultado === 'RESERVED_PERMISSION') {
+      res.status(403).json({ error: { code: resultado, message: 'Los permisos financieros son exclusivos del rol Contador.' } })
       return
     }
     if (resultado === 'PROTECTED_ROLE') {

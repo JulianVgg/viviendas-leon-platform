@@ -3,7 +3,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { financialMoney, ledgerStatement, monthLabel, formatFinancialDate, type StatementAccount, type StatementMovement, type StatementReport, type StatementSubaccount } from './finance.statements.js'
+import { financialMoney, ledgerStatement, medicalStatementGroups, monthLabel, formatFinancialDate, type MedicalStatementGroup, type StatementAccount, type StatementMovement, type StatementReport, type StatementSubaccount } from './finance.statements.js'
 
 type PdfColumn = {title:string;width:number;align?:'right'}
 type PdfRow = string[]
@@ -36,7 +36,7 @@ class Pdf {
   readonly width:number;readonly height:number
   private readonly mono:boolean
   private readonly jpegImages: Array<{name:string;data:Buffer;width:number;height:number}>=[]
-  constructor(size=A4,mono=false){this.width=size.width;this.height=size.height;this.mono=mono;this.next()}
+  constructor(size=A4,mono=false,private readonly showFooter=true){this.width=size.width;this.height=size.height;this.mono=mono;this.next()}
   next(){
     if(this.pages.length===1&&!this.pages[0].length){this.y=0;return}
     this.pages.push([]);this.y=0
@@ -124,7 +124,7 @@ class Pdf {
     const xobjects=images.length?`/XObject << ${images.map(im=>`/${im.name} ${im.ref} 0 R`).join(' ')} >>`:''
     const ids=[] as number[]
     this.pages.forEach((commands,i)=>{
-      commands.push(`0.45 0.50 0.56 rg BT /F1 8 Tf 1 0 0 1 30 20 Tm (Control financiero - Página ${i+1}/${this.pages.length}) Tj ET`)
+      if(this.showFooter)commands.push(`0.45 0.50 0.56 rg BT /F1 8 Tf 1 0 0 1 30 20 Tm (Control financiero - Página ${i+1}/${this.pages.length}) Tj ET`)
       const stream=commands.join('\n')+'\n';const length=Buffer.byteLength(stream,'latin1')
       const body=add(`<< /Length ${length} >>\nstream\n${stream}endstream`)
       ids.push(add(`<< /Type /Page /Parent ${pagesRoot} 0 R /MediaBox [0 0 ${this.width} ${this.height}] /Contents ${body} 0 R /Resources << /Font << /F1 ${normal} 0 R /F2 ${bold} 0 R >> ${xobjects} >> >>`))
@@ -233,8 +233,129 @@ export function makeBankLedgerPdf(month:string,account:StatementAccount,opening:
   return pdf.build()
 }
 
+
+/** Formato institucional horizontal de cuenta médica (una página tamaño carta):
+ * cuatro columnas del movimiento + cinco subcuentas bajo Ingresos/Egresos/Saldos.
+ * Si hay más personas se crea un bloque por hoja, nunca se descartan movimientos.
+ */
+export function makeMedicalLedgerPdf(month:string,account:StatementAccount,movements:StatementMovement[],subs:StatementSubaccount[]):Buffer {
+  const pdf=new Pdf({width:792,height:612},true,false)
+  const logo=readFileSync(fileURLToPath(new URL('../../../assets/bank-ledger-logo.jpg',import.meta.url)))
+  const groups=medicalStatementGroups(subs,movements)
+  const edges=[13,36,85,153,295]
+  for(let i=0;i<15;i++)edges.push(295+(i+1)*32.25)
+  const money=(n:number)=>n===0?'':financialMoney(n)
+  let firstPage=true
+  for(const [groupIndex,group] of groups.entries()){
+    const opening=group.miembros.map(m=>m.apertura)
+    let pageRow=0,position=0,prev=[...opening],pageInGroup=0
+    const startPage=()=>{
+      if(!firstPage)pdf.next();firstPage=false
+      pageInGroup++
+      pdf.jpeg('ImBank',logo,1000,200,17,17,136,27)
+      pdf.text(340,54,'LIBRO AUXILIAR DE BANCOS',9.5,true)
+      pdf.text(14,78,'CUENTA BANCARIA:',7.5,true);pdf.text(120,78,cap(account.nombre,62),7.5)
+      pdf.text(14,90,'NÚMERO DE CUENTA:',7.5,true);pdf.text(120,90,cap(account.referencia??'',62),7.5)
+      pdf.text(14,102,'MES:',7.5,true);pdf.text(120,102,monthLabel(month),7.5)
+      pdf.text(14,114,'MONEDA:',7.5,true);pdf.text(120,114,'QUETZALES',7.5)
+      if(groups.length>1)pdf.text(632,115,`GRUPO ${groupIndex+1} DE ${groups.length}`,6.5,true)
+      pdf.text(597,128,pageInGroup===1?'Saldos Iniciales':'Saldos anteriores',7.4,true)
+      for(let i=0;i<5;i++)if(group.miembros[i]){
+        const value=financialMoney(prev[i]);const limit=32.2/(value.length||1)
+        pdf.text(edges[15+i]-2,142,value,Math.min(6.2,Math.max(4,limit*1.3)),false,'right')
+      }
+      for(let col=0;col<4;col++)pdf.rect(edges[col],148,edges[col+1]-edges[col],38,'0.83 0.83 0.83')
+      const fixed=['No.','Fecha','Tipo de Doc','Descripción del Movimiento']
+      fixed.forEach((label,i)=>{
+        pdf.text(edges[i]+2,166,label,i===3?6.8:6.2,true)
+        if(i===2)pdf.text(edges[i]+2,176,'',5,true)
+      })
+      for(let k=0;k<3;k++){
+        const x=edges[4+k*5],end=edges[4+(k+1)*5]
+        pdf.rect(x,148,end-x,18,k===0?'0.79 0.85 0.91':k===1?'0.92 0.87 0.78':'0.86 0.86 0.86')
+        pdf.text((x+end)/2-13,160,['Ingresos','Egresos','Saldos'][k],7.6,true)
+        for(let m=0;m<5;m++){
+          const col=4+k*5+m
+          pdf.rect(edges[col],166,edges[col+1]-edges[col],20,k===0?'0.84 0.90 0.96':k===1?'0.97 0.92 0.85':'0.93 0.93 0.93')
+          const full=group.miembros[m]?.nombre??''
+          const label=full.length>10?full.split(/\s+/)[0]:full
+          pdf.text(edges[col]+2,178,cap(label,9),5.7,true)
+        }
+      }
+      for(const edge of edges)pdf.rule(edge,148,edge,186)
+      pdf.rule(13,148,779,148);pdf.rule(13,166,779,166);pdf.rule(13,186,779,186)
+      pdf.y=186
+      pageRow=0
+    }
+    const rowData=(row:MedicalStatementGroup['filas'][number]|undefined,number:number)=>{
+      const lines=wrapWords(row?.descripcion??'',42)
+      const height=row?Math.max(12,lines.length*8+3):8.6
+      return {lines,height}
+    }
+    const drawRow=(row:MedicalStatementGroup['filas'][number]|undefined,index:number)=>{
+      const {lines,height}=rowData(row,index)
+      // El pie de la hoja queda libre para totales, firmas y fecha de revisión.
+      if(pageRow>=20||pdf.y+height>438)return false
+      const y=pdf.y,bottom=y+height
+      const texts=[String(index),row?formatFinancialDate(row.fecha):'',row?.documento??'']
+      for(let col=0;col<3;col++)pdf.text(edges[col]+2,y+8,texts[col],col===0?5.4:5.8)
+      for(const [i,line] of lines.entries())if(row)pdf.text(edges[3]+2,y+8+i*8,cap(line,44),6.1)
+      for(let groupNum=0;groupNum<3;groupNum++)for(let m=0;m<5;m++){
+        if(!group.miembros[m])continue
+        const col=4+groupNum*5+m
+        const n=groupNum===0?row?.ingresos[m]??0:groupNum===1?row?.egresos[m]??0:row?.saldos[m]??prev[m]
+        if(groupNum===2 || n){const label=money(n)||'0';pdf.text(edges[col+1]-2,y+8,label,Math.min(5.3,Math.max(3.8,58/label.length)),false,'right')}
+      }
+      if(row)prev=[...row.saldos]
+      for(const edge of edges)pdf.rule(edge,y,edge,bottom)
+      pdf.rule(13,bottom,779,bottom)
+      pdf.y=bottom
+      pageRow++
+      return true
+    }
+    const footer=()=>{
+      // Repetimos los saldos de la última fila en las líneas vacías del formato.
+      let emptyNumber=position+1
+      while(pageRow<20&&pdf.y+8.6<=438)drawRow(undefined,emptyNumber++)
+      const y=Math.max(446,pdf.y+4)
+      pdf.rule(13,y-6,779,y-6)
+      pdf.text(267,y+3,'TOTALES',7.8,true)
+      for(let k=0;k<3;k++)for(let m=0;m<5;m++){
+        if(!group.miembros[m])continue
+        const value=k===0?group.miembros[m].ingresos:k===1?group.miembros[m].egresos:group.miembros[m].saldo
+        const label=financialMoney(value)
+        pdf.text(edges[5+k*5+m]-2,y+3,label,Math.min(5.3,Math.max(3.8,58/label.length)),false,'right')
+      }
+      pdf.rule(13,y+9,779,y+9)
+      const summaryY=y+22
+      pdf.text(302,summaryY,'INGRESOS',7.2,true);pdf.text(422,summaryY,financialMoney(group.disponible),7.2,false,'right')
+      pdf.text(302,summaryY+13,'EGRESOS',7.2,true);pdf.text(422,summaryY+13,financialMoney(group.egresos),7.2,false,'right')
+      pdf.text(302,summaryY+26,'SALDO DEL MES',7.2,true);pdf.text(422,summaryY+26,financialMoney(group.saldoFinal),7.2,true,'right')
+      pdf.rule(180,548,322,548);pdf.rule(480,548,622,548)
+      pdf.text(197,558,'F. ADMINISTRADOR',7,true);pdf.text(515,558,'F. CONTADOR',7,true)
+      pdf.text(167,569,'NOMBRE: __________________________',6.5)
+      pdf.text(466,569,'NOMBRE: __________________________',6.5)
+      pdf.text(55,593,'FECHA REVISIÓN: _________________________',7)
+    }
+    startPage()
+    while(position<group.filas.length){
+      const row=group.filas[position]
+      if(!drawRow(row,position+1)){
+        // La página actual se cierra sin totales para no duplicar el mes.
+        pdf.text(633,462,'CONTINÚA EN LA SIGUIENTE PÁGINA',6.6,true)
+        startPage()
+        if(!drawRow(row,position+1))throw Error('FILA_MEDICA_DEMASIADO_ALTA')
+      }
+      position++
+    }
+    footer()
+  }
+  return pdf.build()
+}
+
 export function makeLedgerPdf(kind:'bancos'|'caja-chica'|'fondos-medicos',month:string,account:StatementAccount,opening:string,movements:StatementMovement[],subs:StatementSubaccount[]=[]){
   if(kind==='bancos')return makeBankLedgerPdf(month,account,opening,movements)
+  if(kind==='fondos-medicos')return makeMedicalLedgerPdf(month,account,movements,subs)
   const pdf=new Pdf();const result=ledgerStatement(opening,movements)
   if(kind==='caja-chica'){
     pdf.heading('LIQUIDACIÓN DE CAJA CHICA',month,[`FONDO: ${account.nombre}`,`SALDO INICIAL: ${financialMoney(result.opening)}`])
@@ -243,13 +364,7 @@ export function makeLedgerPdf(kind:'bancos'|'caja-chica'|'fondos-medicos',month:
     const categories=new Map<string,{incomes:number;expenses:number}>()
     result.rows.forEach(r=>{const key=r.categoria||'Sin categoría';const v=categories.get(key)||{incomes:0,expenses:0};v.incomes+=r.ingreso;v.expenses+=r.egreso;categories.set(key,v)})
     pdf.table([{title:'Cuenta de gasto',width:66},{title:'Debe',width:17,align:'right'},{title:'Haber',width:17,align:'right'}],Array.from(categories).map(([key,v])=>[key,financialMoney(v.incomes),financialMoney(v.expenses)]),'DESGLOSE POR CUENTA')
-  }else{
-    pdf.heading('CONTROL DE CUENTA MÉDICA',month,[`FONDO: ${account.nombre} · Ref.: ${account.referencia||'Sin referencia'}`])
-    pdf.table([{title:'Subcuenta',width:40},{title:'Saldo inicial',width:15,align:'right'},{title:'Ingresos',width:15,align:'right'},{title:'Egresos',width:15,align:'right'},{title:'Saldo final',width:15,align:'right'}],subs.map(sub=>{
-      const r=ledgerStatement(sub.saldoAnterior,movements.filter(m=>m.subcuentaId===sub.id))
-      return [sub.nombre,financialMoney(r.opening),financialMoney(r.ingresos),financialMoney(r.egresos),financialMoney(r.closing)]
-    }),'SALDOS POR PERSONA')
-    pdf.table([{title:'Fecha',width:12},{title:'Documento',width:15},{title:'Descripción del movimiento',width:34},{title:'Subcuenta',width:19},{title:'Ingreso',width:12,align:'right'},{title:'Egreso',width:12,align:'right'}],result.rows.map(r=>[formatFinancialDate(r.fecha),r.referencia||'',r.descripcion,r.subcuenta||'',financialMoney(r.ingreso),financialMoney(r.egreso)]),'MOVIMIENTOS')
+
   }
   pdf.total('TOTAL INGRESOS',financialMoney(result.ingresos));pdf.total('TOTAL EGRESOS',financialMoney(result.egresos))
   pdf.total('SALDO FINAL',financialMoney(result.closing));pdf.signatures()
