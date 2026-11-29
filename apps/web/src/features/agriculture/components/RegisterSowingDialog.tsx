@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import Alert from '@/components/ui/Alert'
@@ -62,10 +63,10 @@ export default function RegisterSowingDialog({ huertoId, huerto, familia, onClos
       {error && <Alert variant="error" title="No se pudo registrar">{error}</Alert>}
       {loading ? <p className="text-sm text-slate-500">Consultando cultivos disponibles...</p> :
         <FormField id="sowing-crop" label="Cultivo" required error={fields.cultivoId}>
-          <select id="sowing-crop" required className={formControlClassName} value={cultivoId} onChange={e => setCultivoId(e.target.value)}>
+          <AdaptiveSelect id="sowing-crop" required className={formControlClassName} value={cultivoId} onChange={e => setCultivoId(e.target.value)}>
             <option value="">Selecciona un cultivo</option>
             {options.map(item => <option key={item.id} value={item.id}>{item.nombre}</option>)}
-          </select>
+          </AdaptiveSelect>
           {!options.length && <p className="mt-2 text-sm text-slate-500">No hay cultivos activos en el catálogo.</p>}
           {canManageCatalog && <Link className="mt-2 inline-block text-sm text-brand-600 underline" to="/administracion/cultivos">Administrar catálogo de cultivos</Link>}
         </FormField>}

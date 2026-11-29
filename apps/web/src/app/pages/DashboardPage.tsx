@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useState, useRef, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AlertCircle, ArrowUpRight, CalendarDays, Filter, RotateCcw, CheckCircle2, GraduationCap, Leaf, RefreshCw, Sprout, UsersRound } from 'lucide-react'
@@ -198,20 +199,20 @@ function DashboardOperativo() {
       <div className="flex flex-wrap items-center gap-2">
         {institucional && <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400"><Filter size={15}/> Filtros</span>}
         <label htmlFor="dashboard-meses" className="sr-only">Período</label>
-        <select id="dashboard-meses" value={meses} onChange={event => setMeses(Number(event.target.value) as 3 | 6 | 12)} className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"><option value={3}>3 meses</option><option value={6}>6 meses</option><option value={12}>12 meses</option></select>
+        <AdaptiveSelect id="dashboard-meses" value={meses} onChange={event => setMeses(Number(event.target.value) as 3 | 6 | 12)} className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"><option value={3}>3 meses</option><option value={6}>6 meses</option><option value={12}>12 meses</option></AdaptiveSelect>
         {institucional && <>
           <label htmlFor="dashboard-comunidad" className="sr-only">Comunidad</label>
-          <select id="dashboard-comunidad" value={comunidadId ?? ''} onChange={event => setComunidadId(event.target.value ? Number(event.target.value) : undefined)} disabled={!opciones}
+          <AdaptiveSelect id="dashboard-comunidad" value={comunidadId ?? ''} onChange={event => setComunidadId(event.target.value ? Number(event.target.value) : undefined)} disabled={!opciones}
             className="max-w-48 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
             <option value="">Todas las comunidades</option>
             {opciones?.comunidades.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-          </select>
+          </AdaptiveSelect>
           <label htmlFor="dashboard-responsable" className="sr-only">Responsable (solo actividades)</label>
-          <select id="dashboard-responsable" value={responsableId ?? ''} onChange={event => setResponsableId(event.target.value ? Number(event.target.value) : undefined)} disabled={!opciones}
+          <AdaptiveSelect id="dashboard-responsable" value={responsableId ?? ''} onChange={event => setResponsableId(event.target.value ? Number(event.target.value) : undefined)} disabled={!opciones}
             title="Solo filtra visitas y capacitaciones" className="max-w-48 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
             <option value="">Todos los responsables</option>
             {opciones?.responsables.map(r => <option key={r.id} value={r.id}>{r.nombre}</option>)}
-          </select>
+          </AdaptiveSelect>
         </>}
         <button type="button" onClick={restablecer} disabled={meses === 6 && !comunidadId && !responsableId} aria-label="Restablecer filtros" title="Restablecer filtros"
           className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-600 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300"><RotateCcw size={16}/> Limpiar</button>

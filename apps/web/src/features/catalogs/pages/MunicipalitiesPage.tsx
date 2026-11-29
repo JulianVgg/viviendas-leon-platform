@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { MapPinned, Pencil, Plus, RefreshCcw, Search } from 'lucide-react'
@@ -100,7 +101,7 @@ export default function MunicipalitiesPage() {
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row">
           <label className="relative flex-1"><span className="sr-only">Buscar municipio</span><Search className="absolute left-3 top-3 text-gray-400" size={18} /><input className="h-11 w-full rounded-lg border border-gray-300 bg-white pl-10 pr-3 text-sm dark:border-gray-700 dark:bg-gray-900" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar municipio" /></label>
-          <label><span className="sr-only">Filtrar por estado</span><select className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}><option value="todos">Todos</option><option value="activos">Activos</option><option value="inactivos">Inactivos</option></select></label>
+          <label><span className="sr-only">Filtrar por estado</span><AdaptiveSelect className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}><option value="todos">Todos</option><option value="activos">Activos</option><option value="inactivos">Inactivos</option></AdaptiveSelect></label>
         </div>
         <Link to="/administracion/comunidades" className="inline-flex min-h-11 items-center rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-700 dark:border-gray-700 dark:text-gray-200">Ver comunidades</Link>
       </div>

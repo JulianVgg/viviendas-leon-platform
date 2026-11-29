@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState } from 'react'
 import '@/features/visits/visits.css'
 import { Link } from 'react-router'
@@ -172,7 +173,7 @@ export default function FamilyListPage({ mode = 'list' }: { mode?: 'list' | 'edi
           </FormField>
 
           <FormField label="Estado" id="family-status">
-            <select
+            <AdaptiveSelect
               id="family-status"
               className={formControlClassName}
               value={status}
@@ -184,7 +185,7 @@ export default function FamilyListPage({ mode = 'list' }: { mode?: 'list' | 'edi
               {STATUS_OPTIONS.map((option) => (
                 <option key={option.value || 'all'} value={option.value}>{option.label}</option>
               ))}
-            </select>
+            </AdaptiveSelect>
           </FormField>
 
           <div className="flex flex-wrap gap-2 md:col-span-2 2xl:col-span-1">

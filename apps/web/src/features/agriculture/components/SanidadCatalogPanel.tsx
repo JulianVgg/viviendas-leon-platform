@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Pencil, Plus, Search, RefreshCw } from 'lucide-react'
 import Button from '@/components/ui/Button'
@@ -79,7 +80,7 @@ export default function SanidadCatalogPanel({ tipo, puedeEditar, online }: Props
     </div>
     <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_160px]">
       <label className="relative"><span className="sr-only">Buscar</span><Search size={16} className="absolute left-3 top-3 text-gray-400"/><input className={`${input} w-full pl-9`} placeholder="Buscar por nombre" value={search} onChange={event => setSearch(event.target.value)}/></label>
-      <label><span className="sr-only">Estado</span><select className={`${input} w-full`} value={filtro} onChange={event => setFiltro(event.target.value)}><option value="todos">Todos</option><option value="activos">Activos</option><option value="inactivos">Inactivos</option></select></label>
+      <label><span className="sr-only">Estado</span><AdaptiveSelect className={`${input} w-full`} value={filtro} onChange={event => setFiltro(event.target.value)}><option value="todos">Todos</option><option value="activos">Activos</option><option value="inactivos">Inactivos</option></AdaptiveSelect></label>
     </div>
     {success && <div className="mb-3"><Alert variant="success">{success}</Alert></div>}
     {error && !open && <div className="mb-3"><Alert variant="error">{error}</Alert></div>}
@@ -90,7 +91,7 @@ export default function SanidadCatalogPanel({ tipo, puedeEditar, online }: Props
         {error && <Alert variant="error">{error}</Alert>}
         <FormField id="sanidad-name" label="Nombre" required><input id="sanidad-name" autoFocus required maxLength={120} className={`${input} w-full`} value={nombre} onChange={event => setNombre(event.target.value)}/></FormField>
         <FormField id="sanidad-description" label="Descripción"><textarea id="sanidad-description" maxLength={2000} rows={3} className={`${input} w-full`} value={descripcion} onChange={event => setDescripcion(event.target.value)}/></FormField>
-        <FormField id="sanidad-status" label="Estado"><select id="sanidad-status" className={`${input} w-full`} value={activo ? 'activo' : 'inactivo'} onChange={event => setActivo(event.target.value === 'activo')}><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select></FormField>
+        <FormField id="sanidad-status" label="Estado"><AdaptiveSelect id="sanidad-status" className={`${input} w-full`} value={activo ? 'activo' : 'inactivo'} onChange={event => setActivo(event.target.value === 'activo')}><option value="activo">Activo</option><option value="inactivo">Inactivo</option></AdaptiveSelect></FormField>
         <div className="flex justify-end gap-2"><Button variant="secondary" type="button" onClick={() => setOpen(false)}>Cancelar</Button><Button disabled={saving || !online} type="submit">{saving ? 'Guardando…' : 'Guardar'}</Button></div>
       </form>
     </Dialog>}

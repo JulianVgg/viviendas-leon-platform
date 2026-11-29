@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import '../visits.css'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
@@ -133,9 +134,9 @@ export default function VisitHistoryPage() {
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-5 dark:border-gray-800"><h2 className="font-semibold text-gray-900 dark:text-white">Registro de visitas</h2><Button size="sm" variant="secondary" type="button" onClick={() => void refresh()} disabled={loading}><RefreshCw size={15} /> Actualizar</Button></header>
       <div className="grid gap-3 p-5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_220px_170px_170px]">
         <label className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 dark:border-gray-700 dark:bg-gray-900"><Search size={17} className="text-gray-400" /><input aria-label="Buscar por familia, comunidad o responsable" value={search} onChange={e => { setSearch(e.target.value); setPage(1) }} placeholder="Buscar familia, comunidad o responsable" className="h-11 min-w-0 flex-1 bg-transparent text-sm text-gray-800 outline-none dark:text-white" /></label>
-        <select aria-label="Filtrar por estado" value={filter} onChange={e => { setFilter(e.target.value); setPage(1) }} className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+        <AdaptiveSelect aria-label="Filtrar por estado" value={filter} onChange={e => { setFilter(e.target.value); setPage(1) }} className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
           <option value="TODAS">Todos los estados</option><option value="REALIZADA">Realizadas</option><option value="PROGRAMADA">Programadas</option><option value="VENCIDA">Vencidas</option><option value="INCUMPLIDOS">Con compromisos no cumplidos</option><option value="PENDIENTES">Pendientes de sincronizar</option>
-        </select>
+        </AdaptiveSelect>
         <label className="space-y-1 text-xs text-slate-500"><span>Desde</span><input type="date" aria-label="Fecha desde" className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white" value={from} max={to || undefined} onChange={e=>{setFrom(e.target.value);setPage(1)}} /></label>
         <label className="space-y-1 text-xs text-slate-500"><span>Hasta</span><input type="date" aria-label="Fecha hasta" className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white" value={to} min={from || undefined} onChange={e=>{setTo(e.target.value);setPage(1)}} /></label>
       </div>
@@ -170,7 +171,7 @@ export default function VisitHistoryPage() {
         <span aria-live="polite">{visible.length === 0 ? '0 resultados' : `${(currentPage - 1)*pageSize + 1}–${Math.min(currentPage*pageSize,visible.length)} de ${visible.length}`}</span>
         <div className="flex items-center gap-2">
           <label htmlFor="visits-page-size">Filas</label>
-          <select id="visits-page-size" className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs dark:border-gray-700 dark:bg-gray-900" value={pageSize} onChange={e=>{setPageSize(Number(e.target.value));setPage(1)}}><option value={10}>10</option><option value={20}>20</option><option value={50}>50</option></select>
+          <AdaptiveSelect id="visits-page-size" className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs dark:border-gray-700 dark:bg-gray-900" value={pageSize} onChange={e=>{setPageSize(Number(e.target.value));setPage(1)}}><option value={10}>10</option><option value={20}>20</option><option value={50}>50</option></AdaptiveSelect>
           <Button type="button" variant="secondary" size="sm" disabled={currentPage === 1} onClick={()=>setPage(n=>Math.max(1,n-1))}>Anterior</Button>
           <span className="whitespace-nowrap">{currentPage} / {pageCount}</span>
           <Button type="button" variant="secondary" size="sm" disabled={currentPage >= pageCount} onClick={()=>setPage(n=>Math.min(pageCount,n+1))}>Siguiente</Button>

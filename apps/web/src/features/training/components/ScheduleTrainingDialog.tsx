@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState } from 'react'
 import Dialog from '@/components/ui/Dialog'
 import Button from '@/components/ui/Button'
@@ -97,10 +98,10 @@ export default function ScheduleTrainingDialog({ date, onClose, onSaved }: {
         </FormField>
       </div>
       <FormField label="Comunidad" error={fieldErrors.comunidadId}>
-        <select value={comunidadId} onChange={e => { setComunidadId(e.target.value); setFieldErrors(old => ({ ...old, comunidadId: undefined })) }} className={formControlClassName} disabled={saving}>
+        <AdaptiveSelect value={comunidadId} onChange={e => { setComunidadId(e.target.value); setFieldErrors(old => ({ ...old, comunidadId: undefined })) }} className={formControlClassName} disabled={saving}>
           <option value="">Sin comunidad asignada</option>
           {comunidades.map(item => <option key={item.id} value={item.id}>{item.nombre} — {item.municipio.nombre}</option>)}
-        </select>
+        </AdaptiveSelect>
       </FormField>
       {communityWarning && <p role="status" className="text-sm text-amber-700 dark:text-amber-300">{communityWarning}</p>}
       <FormField label="Facilitador" error={fieldErrors.facilitador}>

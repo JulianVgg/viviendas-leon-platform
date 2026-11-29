@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Plus, List, CalendarDays } from 'lucide-react'
 import { useSearchParams } from 'react-router'
@@ -275,24 +276,24 @@ export default function InstitutionalCalendarPage() {
 
         <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 p-4 dark:border-gray-800">
           <label className="text-sm text-gray-500">Actividad
-            <select aria-label="Filtrar por actividad" value={tipo} onChange={e=>setTipo(e.target.value as ActividadFiltro)} className="mt-1 block rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
+            <AdaptiveSelect aria-label="Filtrar por actividad" value={tipo} onChange={e=>setTipo(e.target.value as ActividadFiltro)} className="mt-1 block rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
               <option value="todos">Todas</option><option value="evento">Eventos</option><option value="visita">Visitas</option><option value="capacitacion">Capacitaciones</option>
-            </select>
+            </AdaptiveSelect>
           </label>
           <label className="text-sm text-gray-500">Responsable
-            <select aria-label="Filtrar por responsable" value={responsable} onChange={e=>setResponsable(e.target.value)} className="mt-1 block max-w-52 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
+            <AdaptiveSelect aria-label="Filtrar por responsable" value={responsable} onChange={e=>setResponsable(e.target.value)} className="mt-1 block max-w-52 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
               <option value="">Todos</option>{empleados.map(nombre=><option key={nombre} value={nombre}>{nombre}</option>)}
-            </select>
+            </AdaptiveSelect>
           </label>
           <label className="text-sm text-gray-500">Estado
-            <select aria-label="Filtrar por estado" value={estado} onChange={e=>setEstado(e.target.value as EstadoFiltro)} className="mt-1 block rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
+            <AdaptiveSelect aria-label="Filtrar por estado" value={estado} onChange={e=>setEstado(e.target.value as EstadoFiltro)} className="mt-1 block rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
               <option value="todos">Todos</option><option value="programada">Programadas</option><option value="realizada">Realizadas</option><option value="vencida">Vencidas</option><option value="finalizada">Finalizadas</option>
-            </select>
+            </AdaptiveSelect>
           </label>
           <label className="text-sm text-gray-500">Comunidad
-            <select aria-label="Filtrar por comunidad" value={comunidad} onChange={e=>setComunidad(e.target.value)} className="mt-1 block max-w-52 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
+            <AdaptiveSelect aria-label="Filtrar por comunidad" value={comunidad} onChange={e=>setComunidad(e.target.value)} className="mt-1 block max-w-52 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
               <option value="">Todas</option>{comunidades.map(nombre=><option key={nombre} value={nombre}>{nombre}</option>)}
-            </select>
+            </AdaptiveSelect>
           </label>
           <button type="button" className="mt-5 text-sm font-medium text-brand-600 hover:underline" onClick={()=>{setTipo('todos');setResponsable('');setEstado('todos');setComunidad('')}}>Limpiar</button>
           <span className="ml-auto mt-5 text-xs text-gray-500" aria-live="polite">{filtradas.length} actividades</span>
@@ -301,10 +302,10 @@ export default function InstitutionalCalendarPage() {
             <button type="button" aria-pressed={vista==='lista'} onClick={()=>setVista('lista')} className={`rounded-md px-3 py-1.5 text-xs ${vista==='lista'?'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300':'text-gray-500'}`}><List size={14} className="mr-1 inline"/> Lista</button>
           </div>
         </div>
-        {vista==='mes' ? <div className="overflow-x-auto">
-          <div className="min-w-[650px]">
+        {vista==='mes' ? <div className="min-w-0 overflow-hidden">
+          <div className="min-w-0 w-full">
             <div className="grid grid-cols-7 border-b border-gray-200 bg-gray-50 text-center text-xs font-semibold text-gray-400 dark:border-gray-800 dark:bg-gray-800/40">
-              {weekNames.map(day => <div key={day} className="py-4">{day}</div>)}
+              {weekNames.map(day => <div key={day} className="py-2 sm:py-4">{day}</div>)}
             </div>
             <div className="grid grid-cols-7">
               {monthCells.map(cell => {
@@ -313,7 +314,7 @@ export default function InstitutionalCalendarPage() {
                   <div
                     key={cell.key}
                     onDoubleClick={() => createEvent(cell.key)}
-                    className={`min-h-35 border-b border-r border-gray-100 p-2 sm:min-h-40 sm:p-3 dark:border-gray-800 ${cell.inMonth ? 'bg-white dark:bg-gray-900' : 'bg-gray-50/65 dark:bg-gray-800/20'} ${editable ? 'hover:bg-brand-50/30 dark:hover:bg-brand-500/5' : ''}`}
+                    className={`min-w-0 min-h-17 border-b border-r border-gray-100 p-0.5 sm:min-h-40 sm:p-3 dark:border-gray-800 ${cell.inMonth ? 'bg-white dark:bg-gray-900' : 'bg-gray-50/65 dark:bg-gray-800/20'} ${editable ? 'hover:bg-brand-50/30 dark:hover:bg-brand-500/5' : ''}`}
                   >
                     <button
                       type="button"
@@ -323,7 +324,7 @@ export default function InstitutionalCalendarPage() {
                     >
                       {cell.number}
                     </button>
-                    <div className="space-y-1">
+                    <div className="hidden space-y-1 sm:block">
                       {dayEvents.slice(0, 3).map(event => (
                         <button
                           key={event.key}
@@ -348,6 +349,9 @@ export default function InstitutionalCalendarPage() {
                         </button>
                       )}
                     </div>
+                    {dayEvents.length > 0 && <button type="button" className="mx-auto block max-w-full rounded-lg bg-brand-50 px-1.5 py-1 text-[10px] font-semibold text-brand-700 sm:hidden dark:bg-brand-500/15 dark:text-brand-200" onClick={() => setDayList(cell.key)} aria-label={`${dayEvents.length} actividades del ${cell.key}`}>
+                      {dayEvents.length} <span aria-hidden="true">•</span>
+                    </button>}
                   </div>
                 )
               })}

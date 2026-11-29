@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { HeartHandshake, Pencil, Plus, RefreshCcw, Search } from 'lucide-react'
 import PageMeta from '@/components/common/PageMeta'
@@ -91,10 +92,10 @@ export default function ProgramsPage() {
             onChange={(e) => setSearch(e.target.value)} placeholder="Buscar programa" />
         </label>
         <label><span className="sr-only">Filtrar por estado</span>
-          <select className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+          <AdaptiveSelect className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
             value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
             <option value="todos">Todos</option><option value="ACTIVO">Activos</option><option value="INACTIVO">Inactivos</option>
-          </select>
+          </AdaptiveSelect>
         </label>
       </div>
       {loading ? <LoadingState label="Cargando programas..." /> : !filtered.length ?

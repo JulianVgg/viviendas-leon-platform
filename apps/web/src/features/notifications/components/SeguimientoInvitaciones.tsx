@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState } from 'react'
 import { BarChart3, RefreshCw } from 'lucide-react'
 import { NOTIFICACIONES_ACTUALIZADAS } from '../services/notificationsService'
@@ -48,11 +49,11 @@ export default function SeguimientoInvitaciones() {
     <p className="mb-4 text-xs leading-5 text-gray-500 dark:text-gray-400">Consulta las asignaciones y las solicitudes de reprogramación.</p>
     {error && <p role="alert" className="mb-3 text-sm text-red-600">{error}</p>}
     <label htmlFor="invitation-selector" className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">Seleccionar actividad</label>
-    <select id="invitation-selector" value={elegido ?? ''} disabled={!eventos.length} onChange={e => setElegido(Number(e.target.value))}
+    <AdaptiveSelect id="invitation-selector" value={elegido ?? ''} disabled={!eventos.length} onChange={e => setElegido(Number(e.target.value))}
       className="layout-focus mb-4 min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
       {eventos.length === 0 && <option value="">Sin actividades</option>}
       {eventos.map(item => <option key={item.eventoId} value={item.eventoId}>{item.titulo} · {item.fechaInicio}</option>)}
-    </select>
+    </AdaptiveSelect>
     {cargando && !eventos.length && <p role="status" className="text-sm text-gray-500">Cargando actividades...</p>}
     {evento && <>
       <div className="grid grid-cols-2 gap-2">

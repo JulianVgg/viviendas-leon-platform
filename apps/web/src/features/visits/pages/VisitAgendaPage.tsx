@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import '../visits.css'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CalendarDays, CheckCheck, ChevronLeft, ChevronRight, ClipboardList, Clock3, Edit3, RefreshCw, Trash2 } from 'lucide-react'
@@ -314,18 +315,18 @@ export default function VisitAgendaPage() {
     </div>
     <div className={`${card} mb-4 grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_minmax(220px,1.5fr)_auto] xl:items-end`} aria-label="Filtros de Mi calendario">
       <label className="block text-xs font-medium text-gray-600 dark:text-gray-300">Actividad
-        <select aria-label="Filtrar por actividad" className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white" value={filtros.tipo}
+        <AdaptiveSelect aria-label="Filtrar por actividad" className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white" value={filtros.tipo}
           onChange={e => setFiltros(old => ({...old, tipo:e.target.value as FiltrosAgenda['tipo']}))}>
           <option value="todos">Todas</option><option value="visitas">Visitas</option><option value="compromisos">Compromisos</option>
           <option value="eventos">Eventos</option><option value="capacitaciones">Capacitaciones</option><option value="reprogramaciones">Reprogramaciones</option>
-        </select>
+        </AdaptiveSelect>
       </label>
       <label className="block text-xs font-medium text-gray-600 dark:text-gray-300">Estado
-        <select aria-label="Filtrar por estado" className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white" value={filtros.estado}
+        <AdaptiveSelect aria-label="Filtrar por estado" className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white" value={filtros.estado}
           onChange={e => setFiltros(old => ({...old, estado:e.target.value as FiltrosAgenda['estado']}))}>
           <option value="todos">Todos</option><option value="programadas">Programadas</option><option value="vencidas">Vencidas</option>
           <option value="realizadas">Realizadas</option><option value="finalizadas">Finalizadas</option><option value="pendientes">Pendientes</option><option value="no-cumplido">No cumplido</option>
-        </select>
+        </AdaptiveSelect>
       </label>
       <label className="block text-xs font-medium text-gray-600 dark:text-gray-300">Buscar
         <input aria-label="Buscar familia, comunidad o evento" type="search" placeholder="Familia, comunidad o evento" value={filtros.busqueda}
@@ -343,18 +344,18 @@ export default function VisitAgendaPage() {
             <Button type="button" size="sm" variant="secondary" onClick={()=>setMonth(new Date(new Date().getFullYear(),new Date().getMonth(),1))}>Hoy</Button>
             <Button type="button" size="sm" variant="secondary" onClick={()=>move(1)} aria-label="Mes siguiente"><ChevronRight size={16}/></Button></div>
         </header>
-        <div className="overflow-x-auto"><div className="min-w-[560px]">
-          <div className="grid grid-cols-7 border-b border-gray-200 bg-gray-50 text-center text-xs font-semibold text-gray-500 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-400">{weekdays.map(day=><span key={day} className="py-3">{day}</span>)}</div>
+        <div className="min-w-0 overflow-hidden"><div className="w-full min-w-0">
+          <div className="grid grid-cols-7 border-b border-gray-200 bg-gray-50 text-center text-xs font-semibold text-gray-500 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-400">{weekdays.map(day=><span key={day} className="py-2 text-[10px] sm:py-3 sm:text-xs">{day}</span>)}</div>
           <div className="grid grid-cols-7">{cells.map((cell,index) => {
             const daily = eventosVisibles.get(cell.key) ?? []
             return <div key={cell.key} onDoubleClick={() => { if (cell.key >= today) setSeleccionarTipoFecha(cell.key) }}
               title={cell.key >= today ? `Agendar actividad el ${cell.key}` : undefined}
-              className={`min-h-28 border-b border-r border-gray-100 p-1.5 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-white/5 md:min-h-36 ${index%7===0 ? 'border-l border-gray-100 dark:border-gray-800' : ''} ${!cell.currentMonth ? 'bg-gray-50/70 dark:bg-gray-950/30' : ''}`}>
+              className={`min-w-0 min-h-17 border-b border-r border-gray-100 p-0.5 sm:min-h-28 sm:p-1.5 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-white/5 md:min-h-36 ${index%7===0 ? 'border-l border-gray-100 dark:border-gray-800' : ''} ${!cell.currentMonth ? 'bg-gray-50/70 dark:bg-gray-950/30' : ''}`}>
               <button type="button" onClick={() => { if (cell.key >= today) setSeleccionarTipoFecha(cell.key) }}
                 disabled={cell.key < today}
                 aria-label={cell.key < today ? `Día ${cell.key}` : `Agendar actividad el ${cell.key}`}
                 className={`mb-2 inline-flex size-7 items-center justify-center rounded-full text-xs font-semibold focus-visible:outline-2 focus-visible:outline-brand-500 ${cell.key < today ? 'cursor-default text-gray-400 dark:text-gray-500' : 'hover:bg-brand-100'} ${cell.key===today?'bg-brand-500 text-white':cell.currentMonth?'text-gray-800 dark:text-gray-200':'text-gray-400'}`}>{cell.date}</button>
-              <div className="space-y-1">
+              <div className="hidden space-y-1 sm:block">
                 {daily.slice(0,3).map(event => <button key={event.key} type="button"
                   onClick={() => event.training ? setCapacitacionAbierta(event.training) : event.invitation ? setEventoAbierto(event.invitation.eventoId) : event.visit ? setSelected(event.visit) : event.followup && openFollowUp(event.followup)}
                   onDoubleClick={e => e.stopPropagation()}
@@ -368,6 +369,7 @@ export default function VisitAgendaPage() {
                   +{daily.length-3} más · Ver todos
                 </button>}
               </div>
+              {daily.length > 0 && <button type="button" className="mx-auto block max-w-full rounded-lg bg-brand-50 px-1.5 py-1 text-[10px] font-semibold text-brand-700 sm:hidden dark:bg-brand-500/15 dark:text-brand-200" aria-label={`Ver ${daily.length} actividades del ${cell.key}`} onClick={() => setExpandedDay(cell.key)}>{daily.length} •</button>}
             </div>
           })}</div>
         </div></div>
@@ -376,12 +378,12 @@ export default function VisitAgendaPage() {
       <section className={`${card} flex max-h-[50vh] min-h-0 flex-col overflow-hidden`} aria-label="Próximas visitas y recordatorios">
         <header className="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-800"><h2 className="font-semibold text-gray-900 dark:text-white">Mis actividades</h2><Button type="button" variant="ghost" size="sm" onClick={()=>void refresh()} aria-label="Actualizar agenda" disabled={loading}><RefreshCw size={16}/></Button></header>
         <div className="grid gap-2 border-b border-gray-100 px-4 py-3 dark:border-gray-800">
-          <select aria-label="Mostrar actividades" className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white" value={reminderView} onChange={e=>setReminderView(e.target.value as typeof reminderView)}>
+          <AdaptiveSelect aria-label="Mostrar actividades" className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white" value={reminderView} onChange={e=>setReminderView(e.target.value as typeof reminderView)}>
             <option value="upcoming">Próximas</option><option value="overdue">Vencidas</option><option value="undated">Sin fecha</option><option value="all">Todas (120 días)</option>
-          </select>
-          {reminderView === 'upcoming' && <select aria-label="Período de próximas actividades" className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white" value={reminderDays} onChange={e=>setReminderDays(Number(e.target.value))}>
+          </AdaptiveSelect>
+          {reminderView === 'upcoming' && <AdaptiveSelect aria-label="Período de próximas actividades" className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white" value={reminderDays} onChange={e=>setReminderDays(Number(e.target.value))}>
             <option value={7}>Próximos 7 días</option><option value={30}>Próximos 30 días</option><option value={90}>Próximos 90 días</option>
-          </select>}
+          </AdaptiveSelect>}
           <p className="text-xs text-gray-500 dark:text-gray-400">{reminders.length} actividad(es){reminders.length > visibleReminders.length ? ` · mostrando ${visibleReminders.length}` : ''}</p>
         </div>
         <div className="relative flex min-h-0 flex-1 gap-2 p-4">

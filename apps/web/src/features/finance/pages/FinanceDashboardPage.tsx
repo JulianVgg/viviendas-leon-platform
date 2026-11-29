@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowUpRight, BanknoteArrowDown, BanknoteArrowUp, ChartNoAxesCombined, FileText, Landmark, RefreshCw, WalletCards, HeartPulse, ReceiptText } from 'lucide-react'
@@ -71,9 +72,9 @@ export default function FinanceDashboardPage() {
       <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Resumen financiero</h2>
       <div className="flex items-center gap-2">
         <label htmlFor="fin-dashboard-periodo" className="sr-only">Período del resumen</label>
-        <select id="fin-dashboard-periodo" value={periodo} onChange={e => setPeriodo(Number(e.target.value) as 3 | 6 | 12)} className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+        <AdaptiveSelect id="fin-dashboard-periodo" value={periodo} onChange={e => setPeriodo(Number(e.target.value) as 3 | 6 | 12)} className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white">
           <option value={3}>3 meses</option><option value={6}>6 meses</option><option value={12}>12 meses</option>
-        </select>
+        </AdaptiveSelect>
         <button type="button" onClick={() => setRevision(n => n + 1)} disabled={cargando || !online} aria-label="Actualizar información financiera" className="layout-focus rounded-lg border border-gray-300 p-2.5 text-gray-600 disabled:opacity-50 dark:border-gray-700 dark:text-gray-200"><RefreshCw size={18} className={cargando ? 'animate-spin' : ''}/></button>
       </div>
     </div>

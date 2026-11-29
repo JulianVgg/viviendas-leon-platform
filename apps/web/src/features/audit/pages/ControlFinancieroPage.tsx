@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Download, RefreshCw, WalletCards, Receipt, Coins, CircleAlert } from 'lucide-react'
 import PageMeta from '@/components/common/PageMeta'
@@ -91,15 +92,15 @@ export default function ControlFinancieroPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4">
           <label className="space-y-1 text-sm">Año
-            <select className={inputClass} value={year} onChange={e => setYear(Number(e.target.value))}>{Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i).map(y => <option key={y} value={y}>{y}</option>)}</select>
+            <AdaptiveSelect className={inputClass} value={year} onChange={e => setYear(Number(e.target.value))}>{Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i).map(y => <option key={y} value={y}>{y}</option>)}</AdaptiveSelect>
           </label>
           <label className="space-y-1 text-sm">Período
-            <select className={inputClass} value={tipo} onChange={e => setTipo(e.target.value as 'mes' | 'semestre')}><option value="mes">Mes</option><option value="semestre">Semestre</option></select>
+            <AdaptiveSelect className={inputClass} value={tipo} onChange={e => setTipo(e.target.value as 'mes' | 'semestre')}><option value="mes">Mes</option><option value="semestre">Semestre</option></AdaptiveSelect>
           </label>
           <label className="col-span-2 space-y-1 text-sm">{tipo === 'mes' ? 'Mes' : 'Semestre'}
-            {tipo === 'mes' ? <select className={inputClass} value={mes} onChange={e => setMes(Number(e.target.value))}>
+            {tipo === 'mes' ? <AdaptiveSelect className={inputClass} value={mes} onChange={e => setMes(Number(e.target.value))}>
               {Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{new Intl.DateTimeFormat('es-GT', { month: 'long' }).format(new Date(Date.UTC(2026, i, 1)))}</option>)}
-            </select> : <select className={inputClass} value={semestre} onChange={e => setSemestre(Number(e.target.value) as 1 | 2)}><option value={1}>Enero - junio</option><option value={2}>Julio - diciembre</option></select>}
+            </AdaptiveSelect> : <AdaptiveSelect className={inputClass} value={semestre} onChange={e => setSemestre(Number(e.target.value) as 1 | 2)}><option value={1}>Enero - junio</option><option value={2}>Julio - diciembre</option></AdaptiveSelect>}
           </label>
         </div>
         <Button onClick={() => void exportar()} disabled={!online || !reporte || descargando}><Download size={16}/>{descargando ? 'Generando…' : 'Exportar Excel'}</Button>

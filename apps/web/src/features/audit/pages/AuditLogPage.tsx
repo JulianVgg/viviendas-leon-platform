@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState, type FormEvent } from 'react'
 import { ShieldCheck, RefreshCw } from 'lucide-react'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -104,19 +105,19 @@ export default function AuditLogPage() {
     <form onSubmit={submit} className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <label className="space-y-1 text-sm">Usuario
-          <select className={inputClass} value={form.usuarioId} onChange={(e) => setForm({ ...form, usuarioId: e.target.value })}>
+          <AdaptiveSelect className={inputClass} value={form.usuarioId} onChange={(e) => setForm({ ...form, usuarioId: e.target.value })}>
             <option value="">Todos</option>{usuarios.map((u) => <option key={u.id} value={u.id}>{u.nombre} {u.apellido ?? ''} (#{u.id})</option>)}
-          </select>
+          </AdaptiveSelect>
         </label>
         <label className="space-y-1 text-sm">Módulo
-          <select className={inputClass} value={form.entidad} onChange={(e) => setForm({ ...form, entidad: e.target.value })}>
+          <AdaptiveSelect className={inputClass} value={form.entidad} onChange={(e) => setForm({ ...form, entidad: e.target.value })}>
             <option value="">Todos</option>{entidades.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-          </select>
+          </AdaptiveSelect>
         </label>
         <label className="space-y-1 text-sm">Operación
-          <select className={inputClass} value={form.accion} onChange={(e) => setForm({ ...form, accion: e.target.value })}>
+          <AdaptiveSelect className={inputClass} value={form.accion} onChange={(e) => setForm({ ...form, accion: e.target.value })}>
             <option value="">Todas</option>{acciones.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-          </select>
+          </AdaptiveSelect>
         </label>
         <label className="space-y-1 text-sm">Desde
           <input className={inputClass} type="date" value={form.desde} max={form.hasta || undefined} onChange={(e) => setForm({ ...form, desde: e.target.value })} />

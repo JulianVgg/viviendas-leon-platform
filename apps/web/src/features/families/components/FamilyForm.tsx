@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Form, FormActions, FormGrid, FormSection } from '@/components/forms'
@@ -78,10 +79,10 @@ export default function FamilyForm({ communities, onSave, onCreated, onCancel }:
           <input {...fieldAttributes('nombreReferencia')} className={formControlClassName} required aria-required="true" maxLength={150} value={referenceName} onChange={(event) => setReferenceName(onlyNameCharacters(event.target.value))} />
         </FormField>
         <FormField id="family-comunidadId" label="Comunidad" required error={errors.comunidadId} >
-          <select {...fieldAttributes('comunidadId')} className={formControlClassName} required aria-required="true" value={communityId} onChange={(event) => setCommunityId(event.target.value)}>
+          <AdaptiveSelect {...fieldAttributes('comunidadId')} className={formControlClassName} required aria-required="true" value={communityId} onChange={(event) => setCommunityId(event.target.value)}>
             <option value="">Selecciona una comunidad</option>
             {communities.map((community) => <option key={community.id} value={community.id}>{community.nombre} — {community.municipio.nombre}</option>)}
-          </select>
+          </AdaptiveSelect>
         </FormField>
       </FormGrid>
     </FormSection>

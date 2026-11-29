@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState, type FormEvent } from 'react'
 import Dialog from '@/components/ui/Dialog'
 import Button from '@/components/ui/Button'
@@ -97,10 +98,10 @@ export default function ProgramFormDialog({ open, program, onClose, onSaved }: P
         </FormField>
       </div>
       <FormField id="program-state" label="Estado" required error={fieldErrors.estado}>
-        <select id="program-state" className={formControlClassName} value={estado} onChange={(e) => setEstado(e.target.value as ProgramState)}>
+        <AdaptiveSelect id="program-state" className={formControlClassName} value={estado} onChange={(e) => setEstado(e.target.value as ProgramState)}>
           <option value="ACTIVO">Activo — disponible para nuevas familias</option>
           <option value="INACTIVO">Inactivo — solo consulta histórica</option>
-        </select>
+        </AdaptiveSelect>
       </FormField>
       {program && program.participacionesCount > 0 && <Alert variant="info" title="Historial protegido">
         Las {program.participacionesCount} participaciones vinculadas permanecerán registradas al editar o desactivar este programa.

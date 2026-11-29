@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CheckCircle2, ImagePlus, RefreshCw, Search } from 'lucide-react'
@@ -126,10 +127,10 @@ export default function TrainingRegisterPage() {
     <section className={`${card} mb-5`}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <label className="min-w-0 flex-1 text-sm font-medium text-gray-700 dark:text-gray-300">Capacitación
-          <select value={selectedId || ''} onChange={e => setSelectedId(Number(e.target.value))} disabled={loading || saving} className="mt-2 h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+          <AdaptiveSelect value={selectedId || ''} onChange={e => setSelectedId(Number(e.target.value))} disabled={loading || saving} className="mt-2 h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white">
             <option value="">Seleccionar capacitación…</option>
             {trainings.map(item => <option key={item.id} value={item.id}>{item.tema} · {item.fecha} · {item.estado === 'REALIZADA' ? 'Realizada' : 'Programada'}</option>)}
-          </select>
+          </AdaptiveSelect>
         </label>
         <Button type="button" variant="secondary" size="sm" disabled={loading || saving} onClick={() => void refresh()}><RefreshCw size={16} /> Actualizar</Button>
       </div>
@@ -147,10 +148,10 @@ export default function TrainingRegisterPage() {
       </div>
       <div className="mb-5 grid gap-3 md:grid-cols-[1fr_220px]">
         <label className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 dark:border-gray-700"><Search size={17} className="text-gray-400" /><input aria-label="Buscar familia" value={search} maxLength={100} onChange={e => setSearch(e.target.value)} placeholder="Buscar familia por nombre" className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none dark:text-white" /></label>
-        <select aria-label="Filtrar por comunidad" value={communityId} onChange={e => setCommunityId(e.target.value)} className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+        <AdaptiveSelect aria-label="Filtrar por comunidad" value={communityId} onChange={e => setCommunityId(e.target.value)} className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white">
           <option value="TODAS">Todas las comunidades</option>
           {communities.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-        </select>
+        </AdaptiveSelect>
       </div>
       <div className="max-h-[470px] space-y-4 overflow-y-auto">
         {groups.map(group => <div key={group.id} className="rounded-xl border border-gray-200 dark:border-gray-700">

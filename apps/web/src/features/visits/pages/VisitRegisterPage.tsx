@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import '../visits.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
@@ -79,10 +80,10 @@ function TreatmentRow({ cropId, index, insumoId, insumos, selectedIds, onChange,
     (!selectedIds.includes(item.id) || item.id === insumoId))
   return <div className="grid gap-2 rounded-lg bg-slate-50 p-3 dark:bg-slate-800/40 md:grid-cols-[190px_minmax(0,1fr)_auto] md:items-end">
     <FormField id={`treatment-type-${cropId}-${index}`} label="Tipo">
-      <select id={`treatment-type-${cropId}-${index}`} className={input} value={tipo}
+      <AdaptiveSelect id={`treatment-type-${cropId}-${index}`} className={input} value={tipo}
         onChange={event => { setTipoElegido(event.target.value); onChange(0) }}>
         {categorias.map(categoria => <option key={categoria} value={categoria}>{categoria}</option>)}
-      </select>
+      </AdaptiveSelect>
     </FormField>
     <SearchableSelect id={`treatment-${cropId}-${index}`} label="Producto aplicado"
       value={insumoId ? String(insumoId) : ''} placeholder="Buscar o seleccionar..."
@@ -641,12 +642,12 @@ export default function VisitRegisterPage() {
             {scheduleLocal && <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">Datos de agenda almacenados localmente. Confirma la cita al recuperar conexión.</p>}
           </div>}
           <FormField id="visit-turno" label="Horario" required>
-            <select id="visit-turno" value={turno} onChange={e => setTurno(e.target.value as VisitTimeSlot)} className={input}>
+            <AdaptiveSelect id="visit-turno" value={turno} onChange={e => setTurno(e.target.value as VisitTimeSlot)} className={input}>
               <option value="MANANA">Turno mañana</option>
               <option value="TARDE">Turno tarde</option>
-            </select>
+            </AdaptiveSelect>
           </FormField>
-          <FormField id="visit-weather" label="Condición climática"><select id="visit-weather" className={input} value={weather} onChange={e => setWeather(e.target.value)}><Options items={weatherOptions}/></select></FormField>
+          <FormField id="visit-weather" label="Condición climática"><AdaptiveSelect id="visit-weather" className={input} value={weather} onChange={e => setWeather(e.target.value)}><Options items={weatherOptions}/></AdaptiveSelect></FormField>
           <div className="md:col-span-2 rounded-xl border border-gray-200 bg-gray-50/60 p-4 dark:border-gray-700 dark:bg-gray-800/30">
             <h3 className="font-semibold text-gray-900 dark:text-white">¿Cómo le ha ido desde la última visita?</h3>
             {followUpLocal && <p className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-300">Consultando datos locales: pueden faltar compromisos que todavía no se han descargado en este dispositivo.</p>}
@@ -709,7 +710,7 @@ export default function VisitRegisterPage() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold text-slate-900 dark:text-white">{crop.name || `Cultivo ${i + 1}`}</h3><Button type="button" size="sm" variant="secondary" onClick={() => setCrops(list => list.filter(c => c.id !== crop.id))}>Quitar</Button></div>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {availableCycles.length > 0 ? <FormField label="Siembra del huerto" id={`crop-cycle-${crop.id}`}>
-              <select id={`crop-cycle-${crop.id}`} className={input} value={crop.cicloCultivoId ?? ''} onChange={e => {
+              <AdaptiveSelect id={`crop-cycle-${crop.id}`} className={input} value={crop.cicloCultivoId ?? ''} onChange={e => {
                 const found = availableCycles.find(item => item.id === Number(e.target.value))
                 if (found && cropsState.some(item => item.id !== crop.id && item.cicloCultivoId === found.id)) return
                 updateCrop(crop.id, { cicloCultivoId: found?.id ?? null, name: found?.cultivo.nombre ?? '',
@@ -720,10 +721,10 @@ export default function VisitRegisterPage() {
                   }) })
               }}><option value="">Seleccionar siembra</option>
                 {availableCycles.filter(item => item.id === crop.cicloCultivoId || !cropsState.some(selected => selected.cicloCultivoId === item.id)).map(item => <option key={item.id} value={item.id}>{item.cultivo.nombre} · {item.huerto.nombre || `Huerto #${item.huertoId}`} · {item.fechaSiembra || item.fechaTrasplante || 'Sin fecha'} (#{item.id})</option>)}
-              </select>
+              </AdaptiveSelect>
             </FormField> : <SearchableSelect label="Planta (sin vincular)" id={`crop-name-${crop.id}`} value={crop.name} onChange={name => updateCrop(crop.id,{name, cicloCultivoId: null})} options={catalogOptions(crop.name && !catalogCrops.includes(crop.name) ? [...catalogCrops, crop.name] : catalogCrops)} />}
-            <FormField label="Etapa" id={`crop-stage-${crop.id}`}><select id={`crop-stage-${crop.id}`} className={input} value={crop.stage} onChange={e => updateCrop(crop.id,{stage:e.target.value})}><Options items={stages}/></select></FormField>
-            <FormField label="Calidad" id={`crop-quality-${crop.id}`}><select id={`crop-quality-${crop.id}`} className={input} value={crop.quality} onChange={e=>updateCrop(crop.id,{quality:e.target.value})}><Options items={qualities}/></select></FormField>
+            <FormField label="Etapa" id={`crop-stage-${crop.id}`}><AdaptiveSelect id={`crop-stage-${crop.id}`} className={input} value={crop.stage} onChange={e => updateCrop(crop.id,{stage:e.target.value})}><Options items={stages}/></AdaptiveSelect></FormField>
+            <FormField label="Calidad" id={`crop-quality-${crop.id}`}><AdaptiveSelect id={`crop-quality-${crop.id}`} className={input} value={crop.quality} onChange={e=>updateCrop(crop.id,{quality:e.target.value})}><Options items={qualities}/></AdaptiveSelect></FormField>
           </div>
           <div className="mt-4">
             <FormField label="Observaciones del cultivo" id={`crop-observations-${crop.id}`}>
@@ -733,9 +734,9 @@ export default function VisitRegisterPage() {
           </div>
           <details className="mt-5 rounded-xl border border-slate-200 p-4 dark:border-slate-700"><summary className="cursor-pointer font-medium text-slate-900 dark:text-white">Plagas y enfermedades <span className="text-xs font-normal text-slate-500">({crop.findings.length})</span></summary>
             <div className="mt-4 space-y-3">{crop.findings.map(f => <div key={f.id} className="grid gap-2 rounded-lg bg-slate-50 p-3 dark:bg-slate-800/40 md:grid-cols-[135px_1fr_110px_auto] md:items-end">
-              <FormField id={`finding-type-${f.id}`} label="Tipo"><select id={`finding-type-${f.id}`} className={input} value={f.type} onChange={e => updateFinding(crop.id,f.id,{type:e.target.value as Finding['type'],name:''})}><option value="plaga">Plaga</option><option value="enfermedad">Enfermedad</option></select></FormField>
+              <FormField id={`finding-type-${f.id}`} label="Tipo"><AdaptiveSelect id={`finding-type-${f.id}`} className={input} value={f.type} onChange={e => updateFinding(crop.id,f.id,{type:e.target.value as Finding['type'],name:''})}><option value="plaga">Plaga</option><option value="enfermedad">Enfermedad</option></AdaptiveSelect></FormField>
               <SearchableSelect id={`finding-name-${f.id}`} label="Hallazgo" value={f.name} onChange={name => updateFinding(crop.id,f.id,{name})} options={catalogOptions((f.type === 'plaga' ? sanidad.plagas : sanidad.enfermedades).map(item => item.nombre))} />
-              <FormField id={`finding-damage-${f.id}`} label="Daño"><select id={`finding-damage-${f.id}`} className={input} value={f.damage} onChange={e => updateFinding(crop.id,f.id,{damage:e.target.value})}><option value="">Sin estimar</option>{damage.map(n => <option key={n} value={n}>{n}%</option>)}</select></FormField>
+              <FormField id={`finding-damage-${f.id}`} label="Daño"><AdaptiveSelect id={`finding-damage-${f.id}`} className={input} value={f.damage} onChange={e => updateFinding(crop.id,f.id,{damage:e.target.value})}><option value="">Sin estimar</option>{damage.map(n => <option key={n} value={n}>{n}%</option>)}</AdaptiveSelect></FormField>
               <Button type="button" variant="secondary" size="sm" onClick={() => updateCrop(crop.id, {findings: crop.findings.filter(item => item.id !== f.id)})}>Quitar</Button>
             </div>)}<Button type="button" variant="secondary" size="sm" onClick={()=>updateCrop(crop.id,{findings:[...crop.findings,{id:crypto.randomUUID(),type:'plaga',name:'',damage:''}]})}>+ Añadir hallazgo</Button></div>
           </details>
@@ -773,10 +774,10 @@ export default function VisitRegisterPage() {
                     value={crop.perPlantKg} onChange={e => updateCrop(crop.id, { perPlantKg: e.target.value })}/>
                 </FormField>
                 <FormField id={`price-basis-${crop.id}`} label="Precio por">
-                  <select id={`price-basis-${crop.id}`} className={input} value={crop.priceBasis}
+                  <AdaptiveSelect id={`price-basis-${crop.id}`} className={input} value={crop.priceBasis}
                     onChange={e => updateCrop(crop.id, { priceBasis: e.target.value as CropEntry['priceBasis'] })}>
                     <option value="unidad">Unidad</option><option value="kg">Kilogramo</option>
-                  </select>
+                  </AdaptiveSelect>
                 </FormField>
                 <FormField id={`price-q-${crop.id}`} label={`Precio de venta (Q/${crop.priceBasis === 'kg' ? 'kg' : 'unidad'})`}>
                   <input id={`price-q-${crop.id}`} className={input} type="number" min="0.01" step="0.01" value={crop.priceQ}
@@ -805,8 +806,8 @@ export default function VisitRegisterPage() {
               <div className="mb-3 flex items-center justify-between gap-2"><h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Compromiso {i+1}</h3><Button type="button" variant="secondary" size="sm" onClick={()=>setCommitments(list=>list.filter(item=>item.id!==c.id))}>Quitar</Button></div>
               <div className="grid gap-3 md:grid-cols-2">
                 <div className="md:col-span-2"><FormField id={`commitment-${c.id}`} label="Descripción"><textarea id={`commitment-${c.id}`} rows={2} className={`${area} min-h-20`} value={c.text} onChange={e=>updateCommitment(c.id,{text:e.target.value})} /></FormField></div>
-                <FormField id={`owner-${c.id}`} label="Responsable"><select id={`owner-${c.id}`} className={input} value={c.category} onChange={e=>updateCommitment(c.id,{category:e.target.value})}><option value="Familia">Familia</option><option value="ONG">ONG</option></select></FormField>
-                <FormField id={`due-mode-${c.id}`} label="Revisión"><select id={`due-mode-${c.id}`} className={input} value={c.nextVisit ? 'proxima' : 'fecha'} onChange={e=>updateCommitment(c.id,{nextVisit:e.target.value==='proxima',due:e.target.value==='proxima'?'':c.due})}><option value="proxima">Próxima visita</option><option value="fecha">Fecha específica</option></select></FormField>
+                <FormField id={`owner-${c.id}`} label="Responsable"><AdaptiveSelect id={`owner-${c.id}`} className={input} value={c.category} onChange={e=>updateCommitment(c.id,{category:e.target.value})}><option value="Familia">Familia</option><option value="ONG">ONG</option></AdaptiveSelect></FormField>
+                <FormField id={`due-mode-${c.id}`} label="Revisión"><AdaptiveSelect id={`due-mode-${c.id}`} className={input} value={c.nextVisit ? 'proxima' : 'fecha'} onChange={e=>updateCommitment(c.id,{nextVisit:e.target.value==='proxima',due:e.target.value==='proxima'?'':c.due})}><option value="proxima">Próxima visita</option><option value="fecha">Fecha específica</option></AdaptiveSelect></FormField>
                 {!c.nextVisit && <div className="md:col-span-2"><FormField id={`due-${c.id}`} label="Fecha de revisión"><input id={`due-${c.id}`} type="date" min={today} className={input} value={c.due} onChange={e=>updateCommitment(c.id,{due:e.target.value})}/></FormField></div>}
               </div>
             </div>)}

@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useMemo, useState } from 'react'
 import { CalendarCheck2, CalendarClock, CalendarDays, Search, Sprout } from 'lucide-react'
 import FamilyStatusDot from '@/features/families/components/FamilyStatusDot'
@@ -40,9 +41,9 @@ export default function FamilyVisitCoveragePanel({ rows, loading = false, local 
       <label className="relative min-w-0"><span className="sr-only">Buscar familia o comunidad</span><Search aria-hidden="true" size={15} className="absolute left-2.5 top-2.5 text-gray-400"/>
         <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar familia o comunidad" className={`${selectClass} w-full pl-8`}/>
       </label>
-      <label><span className="sr-only">Filtrar cobertura de visitas</span><select aria-label="Filtrar cobertura de visitas" value={filter} onChange={e => setFilter(e.target.value as CoverageFilter)} className={`${selectClass} w-full`}>
+      <label><span className="sr-only">Filtrar cobertura de visitas</span><AdaptiveSelect aria-label="Filtrar cobertura de visitas" value={filter} onChange={e => setFilter(e.target.value as CoverageFilter)} className={`${selectClass} w-full`}>
         <option value="faltan">Por gestionar</option><option value="todas">Todas</option><option value="pendiente">Por agendar</option><option value="vencida">Vencidas</option><option value="agendada">Agendadas</option><option value="realizada">Visitadas</option>
-      </select></label>
+      </AdaptiveSelect></label>
     </div>
     <div className={`custom-scrollbar space-y-2 overflow-y-auto p-3 ${compact ? 'max-h-[35vh]' : 'max-h-[42vh]'}`}>
       {local && <p className="text-xs text-amber-700 dark:text-amber-300">Datos locales.</p>}

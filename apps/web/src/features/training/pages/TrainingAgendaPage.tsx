@@ -91,24 +91,25 @@ export default function TrainingAgendaPage() {
           <Button type="button" size="sm" variant="secondary" onClick={() => { void refresh() }} aria-label="Actualizar capacitaciones" disabled={loading}><RefreshCw size={16} /></Button>
         </div>
       </header>
-      <div className="overflow-x-auto"><div className="min-w-[560px]">
+      <div className="min-w-0 overflow-hidden"><div className="w-full min-w-0">
         <div className="grid grid-cols-7 border-b border-gray-200 bg-gray-50 text-center text-xs font-semibold text-gray-500 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-400">
-          {weekdays.map(day => <span key={day} className="py-3">{day}</span>)}
+          {weekdays.map(day => <span key={day} className="py-2 text-[10px] sm:py-3 sm:text-xs">{day}</span>)}
         </div>
         <div className="grid grid-cols-7">{cells.map((cell, index) => {
           const events = byDate.get(cell.key) ?? []
           return <div key={cell.key} onDoubleClick={() => openForm(cell.key)}
-            className={`min-h-28 border-b border-r border-gray-100 p-1.5 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-white/5 md:min-h-36 ${index % 7 === 0 ? 'border-l border-gray-100 dark:border-gray-800' : ''} ${!cell.inMonth ? 'bg-gray-50/70 dark:bg-gray-950/30' : ''}`}>
+            className={`min-w-0 min-h-17 border-b border-r border-gray-100 p-0.5 sm:min-h-28 sm:p-1.5 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-white/5 md:min-h-36 ${index % 7 === 0 ? 'border-l border-gray-100 dark:border-gray-800' : ''} ${!cell.inMonth ? 'bg-gray-50/70 dark:bg-gray-950/30' : ''}`}>
             {canCreate ? <button type="button" onClick={() => openForm(cell.key)} aria-label={`Registrar capacitación el ${cell.key}`}
               className={`mb-2 inline-flex size-7 items-center justify-center rounded-full text-xs font-semibold hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-brand-500 ${cell.key === today ? 'bg-brand-500 text-white' : cell.inMonth ? 'text-gray-800 dark:text-gray-200' : 'text-gray-400'}`}>{cell.day}</button>
               : <span className={`mb-2 inline-flex size-7 items-center justify-center text-xs font-semibold ${cell.inMonth ? 'text-gray-800 dark:text-gray-200' : 'text-gray-400'}`}>{cell.day}</span>}
-            <div className="space-y-1">{events.slice(0, 3).map(item => <button key={item.id} type="button"
+            <div className="hidden space-y-1 sm:block">{events.slice(0, 3).map(item => <button key={item.id} type="button"
               onClick={() => setSelected(item)} onDoubleClick={event => event.stopPropagation()}
               title={`Ver capacitación: ${item.tema}`}
               className={`block w-full truncate rounded-md border-l-[3px] px-1.5 py-1 text-left text-[11px] font-medium transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-brand-500 ${item.estado === 'REALIZADA' ? 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300' : 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-200'}`}>{item.tema}</button>)}
               {events.length > 3 && <button type="button" onClick={() => setExpandedDay(cell.key)} onDoubleClick={event => event.stopPropagation()}
                 className="w-full rounded border border-dashed border-gray-300 px-1.5 py-1 text-left text-xs font-medium text-brand-600 dark:border-gray-700 dark:text-brand-300">+{events.length - 3} más</button>}
             </div>
+            {events.length > 0 && <button type="button" className="mx-auto block max-w-full rounded-lg bg-brand-50 px-1.5 py-1 text-[10px] font-semibold text-brand-700 sm:hidden dark:bg-brand-500/15 dark:text-brand-200" aria-label={`Ver ${events.length} capacitaciones del ${cell.key}`} onClick={() => setExpandedDay(cell.key)}>{events.length} •</button>}
           </div>
         })}</div>
       </div></div>

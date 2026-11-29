@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import Dialog from '@/components/ui/Dialog'
@@ -155,9 +156,9 @@ export default function ScheduleVisitDialog({ date, initialFamilyId, onClose, on
           <input ref={dateInputRef} id="schedule-date" type="date" min={todayInGuatemala()} value={scheduledDate} onChange={e => setScheduledDate(e.target.value)} disabled={saving || Boolean(success)} className={formControlClassName}/>
         </FormField>
         <FormField id="schedule-shift" label="Horario estimado" required>
-          <select id="schedule-shift" value={timeSlot} onChange={e => setTimeSlot(e.target.value as VisitTimeSlot)} disabled={saving || Boolean(success)} className={formControlClassName}>
+          <AdaptiveSelect id="schedule-shift" value={timeSlot} onChange={e => setTimeSlot(e.target.value as VisitTimeSlot)} disabled={saving || Boolean(success)} className={formControlClassName}>
             <option value="MANANA">Turno mañana</option><option value="TARDE">Turno tarde</option>
-          </select>
+          </AdaptiveSelect>
         </FormField>
       </div>
       {selected && validDate(scheduledDate) && !blocked && <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800 dark:border-sky-900 dark:bg-sky-500/10 dark:text-sky-300">
