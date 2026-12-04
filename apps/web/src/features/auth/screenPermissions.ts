@@ -117,8 +117,14 @@ export function canWritePrograms(usuario: PermissionUser): boolean {
 }
 
 export function canViewPath(usuario: PermissionUser, path: string): boolean {
+  // Finanzas es EXCLUSIVO de Contador, incluso frente al bypass de Dirección.
+  if (path === '/finanzas' || path.startsWith('/finanzas/') || path === '/auditoria/control-financiero') {
+    if (!esContador(usuario)) return false
+    const codigoFinanciero = permissionForPath(path)
+    return Boolean(codigoFinanciero && usuario.permisos.includes(codigoFinanciero))
+  }
   // La bitácora técnica permanece exclusiva de Dirección.
-  if (path === '/auditoria/bitacora') return isDireccionGeneral(usuario)
+  if (path === '/auditoria' || path === '/auditoria/bitacora') return isDireccionGeneral(usuario)
   if (esContador(usuario) && ['/mi-agenda', '/calendario', '/visitas/agenda'].includes(path)) return false
   // La captura técnica queda reservada a personal operativo, incluso para Dirección.
   if ((path === '/visitas/nueva' || path === '/visitas/preparar-campo') && esSupervisorCalendario(usuario)) return false

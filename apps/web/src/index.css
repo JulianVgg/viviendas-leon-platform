@@ -463,3 +463,22 @@
 }
 .garden-view-enter { animation: garden-view-reveal 210ms cubic-bezier(.2,.8,.25,1) both; }
 @media (prefers-reduced-motion: reduce) { .garden-view-enter { animation: none; } }
+
+
+/* Responsive baseline: no page element should force a wider viewport.
+   Native inputs retain >=16px on phones so iOS does not zoom the page. */
+html { max-width: 100%; overflow-x: clip; }
+body, #root { min-width: 0; max-width: 100%; }
+#main-content, #main-content > div, .page-route-enter { min-width: 0; max-width: 100%; }
+#main-content :where(section, article, fieldset, form) { min-width: 0; }
+#main-content :where(img, video, canvas, svg) { max-width: 100%; }
+#main-content :where(input, textarea, select) { max-width: 100%; }
+#main-content :where(pre) { max-width: 100%; overflow-x: auto; }
+@media (max-width: 639px) {
+  #main-content { padding: 12px; }
+  #main-content :where(input:not([type="checkbox"]):not([type="radio"]), textarea, select) { font-size: 16px; }
+  #main-content :where(h1) { overflow-wrap: anywhere; }
+  dialog[open] { max-height: calc(100dvh - 1rem); max-width: calc(100vw - 1rem); }
+  dialog[open] :where(input, textarea, select) { font-size: 16px; max-width: 100%; }
+  [data-adaptive-select] { min-width: 0; width: 100%; }
+}

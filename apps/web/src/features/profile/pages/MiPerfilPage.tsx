@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import {
   LockKeyhole,
@@ -742,21 +743,21 @@ export default function MiPerfilPage() {
                 <label htmlFor="perfil-departamento" className="mb-2 block text-sm font-medium dark:text-white">
                   Departamento
                 </label>
-                <select id="perfil-departamento" autoFocus className={inputClass} value={departamento}
+                <AdaptiveSelect id="perfil-departamento" autoFocus className={inputClass} value={departamento}
                   onChange={event => { setDepartamento(event.target.value); setMunicipio('') }}>
                   <option value="">Seleccionar departamento</option>
                   {departamentos.map(nombre => <option key={nombre} value={nombre}>{nombre}</option>)}
-                </select>
+                </AdaptiveSelect>
               </div>
               <div>
                 <label htmlFor="perfil-municipio" className="mb-2 block text-sm font-medium dark:text-white">
                   Municipio
                 </label>
-                <select id="perfil-municipio" className={inputClass} value={municipio} disabled={!departamento || departamentos.length === 0}
+                <AdaptiveSelect id="perfil-municipio" className={inputClass} value={municipio} disabled={!departamento || departamentos.length === 0}
                   onChange={event => setMunicipio(event.target.value)}>
                   <option value="">Seleccionar municipio</option>
                   {municipiosDisponibles.map(nombre => <option key={nombre} value={nombre}>{nombre}</option>)}
-                </select>
+                </AdaptiveSelect>
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="perfil-direccion" className="mb-2 block text-sm font-medium dark:text-white">

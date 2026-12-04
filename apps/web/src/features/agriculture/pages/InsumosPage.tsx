@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Boxes, Bug, HeartPulse, Leaf, Pencil, Plus, RefreshCcw, Search, Sprout } from 'lucide-react'
 import PageMeta from '@/components/common/PageMeta'
@@ -171,8 +172,8 @@ export default function InsumosPage() {
       <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_160px]">
         <label className="relative"><span className="sr-only">Buscar</span><Search size={16} className="absolute left-3 top-3 text-gray-400"/>
           <input className={`${campo} w-full pl-9`} value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar por nombre" /></label>
-        <label><span className="sr-only">Estado</span><select className={`${campo} w-full`} value={filtro} onChange={e => setFiltro(e.target.value as Filtro)}><option value="todos">Todos</option><option value="activos">Activos</option><option value="inactivos">Inactivos</option></select></label>
-        {vista === 'productos' && <label className="sm:col-span-2"><span className="sr-only">Categoría</span><select className={`${campo} w-full`} value={categoriaFiltro} onChange={e => setCategoriaFiltro(e.target.value)}><option value="">Todas las categorías</option>{categorias.filter(c => !tipoAbonoCategoria(c.nombre)).map(c => <option value={c.id} key={c.id}>{c.nombre}</option>)}</select></label>}
+        <label><span className="sr-only">Estado</span><AdaptiveSelect className={`${campo} w-full`} value={filtro} onChange={e => setFiltro(e.target.value as Filtro)}><option value="todos">Todos</option><option value="activos">Activos</option><option value="inactivos">Inactivos</option></AdaptiveSelect></label>
+        {vista === 'productos' && <label className="sm:col-span-2"><span className="sr-only">Categoría</span><AdaptiveSelect className={`${campo} w-full`} value={categoriaFiltro} onChange={e => setCategoriaFiltro(e.target.value)}><option value="">Todas las categorías</option>{categorias.filter(c => !tipoAbonoCategoria(c.nombre)).map(c => <option value={c.id} key={c.id}>{c.nombre}</option>)}</AdaptiveSelect></label>}
       </div>
       {cargando ? <LoadingState label="Consultando insumos..." /> : !items.length ? <p className="py-10 text-center text-sm text-gray-500">Sin resultados para los filtros seleccionados.</p> :
         <div className="overflow-x-auto"><table className="min-w-[620px] w-full text-left text-sm">
@@ -192,15 +193,15 @@ export default function InsumosPage() {
         {error && <Alert variant="error">{error}</Alert>}
         <FormField id="insumo-name" label="Nombre" required error={erroresCampos.nombre}><input id="insumo-name" className={campo} value={nombre} onChange={e => setNombre(e.target.value)} maxLength={120} required autoFocus/></FormField>
         {vista === 'abonos' && <FormField id="abono-type" label="Tipo" required error={erroresCampos.categoriaInsumoId}>
-          <select id="abono-type" className={campo} value={tipoAbono} onChange={e => setTipoAbono(e.target.value as TipoAbono)} required>
+          <AdaptiveSelect id="abono-type" className={campo} value={tipoAbono} onChange={e => setTipoAbono(e.target.value as TipoAbono)} required>
             <option value="organico">Abono orgánico</option><option value="inorganico">Abono inorgánico</option>
-          </select>
+          </AdaptiveSelect>
         </FormField>}
         {vista === 'productos' && <FormField id="insumo-category" label="Categoría" required error={erroresCampos.categoriaInsumoId}>
-          <select id="insumo-category" className={campo} value={categoriaId} onChange={e => setCategoriaId(e.target.value)} required><option value="">Seleccionar categoría</option>{categorias.filter(c => !tipoAbonoCategoria(c.nombre) && (c.activo || c.id === Number(categoriaId))).map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select>
+          <AdaptiveSelect id="insumo-category" className={campo} value={categoriaId} onChange={e => setCategoriaId(e.target.value)} required><option value="">Seleccionar categoría</option>{categorias.filter(c => !tipoAbonoCategoria(c.nombre) && (c.activo || c.id === Number(categoriaId))).map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}</AdaptiveSelect>
         </FormField>}
         <FormField id="insumo-description" label="Descripción" error={erroresCampos.descripcion}><textarea id="insumo-description" className={`${campo} min-h-20`} value={descripcion} onChange={e => setDescripcion(e.target.value)} maxLength={2000} rows={3}/></FormField>
-        <FormField id="insumo-status" label="Estado"><select id="insumo-status" className={campo} value={activo ? 'activo' : 'inactivo'} onChange={e => setActivo(e.target.value === 'activo')}><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select></FormField>
+        <FormField id="insumo-status" label="Estado"><AdaptiveSelect id="insumo-status" className={campo} value={activo ? 'activo' : 'inactivo'} onChange={e => setActivo(e.target.value === 'activo')}><option value="activo">Activo</option><option value="inactivo">Inactivo</option></AdaptiveSelect></FormField>
         {(vista === 'productos' || vista === 'abonos') && editandoProducto && (editandoProducto.tratamientosCount + editandoProducto.entregasCount) > 0 &&
           <Alert variant="info">Este producto tiene registros vinculados. Desactivarlo conserva su historial.</Alert>}
         <div className="flex justify-end gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">

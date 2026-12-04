@@ -1,3 +1,5 @@
+import { displayDate } from '@/app/lib/displayDate'
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import { useEffect, useState } from 'react'
 import Dialog from '@/components/ui/Dialog'
 import Button from '@/components/ui/Button'
@@ -24,8 +26,8 @@ export default function RescheduleVisitDialog({ visit, onClose, onSaved }: { vis
     actions={<><Button type="button" variant="secondary" onClick={onClose} disabled={saving}>Cancelar</Button>
       <Button type="button" disabled={saving || !date || date < today || !visit?.id || date === visit.date} onClick={()=>void save()}>{saving?'Guardando…':'Guardar fecha'}</Button></>}>
     <div className="space-y-4">
-      <FormField id="reschedule-date" label="Nueva fecha"><input id="reschedule-date" className={formControlClassName} type="date" min={today} value={date} onChange={e=>setDate(e.target.value)}/></FormField>
-      {visit && visit.date < today && <p className="rounded-lg bg-rose-50 p-3 text-sm font-medium text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">Visita vencida · {visit.date}</p>}
+      <FormField id="reschedule-date" label="Nueva fecha"><LocalDateInput id="reschedule-date" className={formControlClassName} type="date" min={today} value={date} onChange={e=>setDate(e.target.value)}/></FormField>
+      {visit && visit.date < today && <p className="rounded-lg bg-rose-50 p-3 text-sm font-medium text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">Visita vencida · {displayDate(visit.date)}</p>}
       <FormField id="reschedule-reason" label="Motivo (opcional)"><textarea id="reschedule-reason" value={reason} maxLength={500} onChange={e=>setReason(e.target.value)} className={`${formControlClassName} min-h-20`} placeholder="Ej. No se pudo visitar por lluvia" /></FormField>
       {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
     </div>

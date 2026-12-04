@@ -1,3 +1,5 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState } from 'react'
 import Dialog from '@/components/ui/Dialog'
 import Button from '@/components/ui/Button'
@@ -39,8 +41,8 @@ export default function FollowUpEditDialog({ item, onClose, onSaved, readOnly = 
     {item && <div className="space-y-4">
       <FormField id="followup-text" label="Compromiso"><textarea id="followup-text" readOnly={readOnly} className={`${formControlClassName} min-h-24`} value={text} maxLength={500} onChange={e => setText(e.target.value)} /></FormField>
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField id="followup-status" label="Estado"><select id="followup-status" disabled={readOnly || rescheduling} className={formControlClassName} value={status} onChange={e=>setStatus(e.target.value as FollowUpStatus)}>{status === 'NO_CUMPLIDO' && <option value="NO_CUMPLIDO" disabled>No cumplido</option>}{statuses.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></FormField>
-        {(!item.nextVisit || rescheduling) ? <FormField id="followup-due" label={rescheduling ? 'Nueva fecha' : 'Fecha de seguimiento'}><input id="followup-due" type="date" min={rescheduling ? today : undefined} disabled={readOnly || !rescheduling} className={formControlClassName} value={due} onChange={e=>setDue(e.target.value)}/></FormField> : <div className="flex items-end pb-2 text-sm text-gray-700 dark:text-gray-300"><span>Revisión: <strong>Próxima visita</strong></span></div>}
+        <FormField id="followup-status" label="Estado"><AdaptiveSelect id="followup-status" disabled={readOnly || rescheduling} className={formControlClassName} value={status} onChange={e=>setStatus(e.target.value as FollowUpStatus)}>{status === 'NO_CUMPLIDO' && <option value="NO_CUMPLIDO" disabled>No cumplido</option>}{statuses.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</AdaptiveSelect></FormField>
+        {(!item.nextVisit || rescheduling) ? <FormField id="followup-due" label={rescheduling ? 'Nueva fecha' : 'Fecha de seguimiento'}><LocalDateInput id="followup-due" type="date" min={rescheduling ? today : undefined} disabled={readOnly || !rescheduling} className={formControlClassName} value={due} onChange={e=>setDue(e.target.value)}/></FormField> : <div className="flex items-end pb-2 text-sm text-gray-700 dark:text-gray-300"><span>Revisión: <strong>Próxima visita</strong></span></div>}
       </div>
       {!readOnly && status !== 'CUMPLIDO' && <button type="button" className="rounded-lg border border-brand-300 px-3 py-2 text-sm font-semibold text-brand-700 dark:text-brand-300" onClick={()=>{ setRescheduling(!rescheduling); setDue(item.due ?? ''); setError('') }}>{rescheduling ? 'Cancelar reprogramación' : 'Reprogramar compromiso'}</button>}
       {rescheduling && <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-500/10 dark:text-amber-200">

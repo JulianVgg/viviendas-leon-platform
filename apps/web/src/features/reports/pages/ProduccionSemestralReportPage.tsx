@@ -1,3 +1,5 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import {
@@ -131,34 +133,34 @@ export default function ProduccionSemestralReportPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {modo === 'semestre' ? <>
           <label className="space-y-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Año
-            <select className={selector} value={anio} onChange={e => setAnio(Number(e.target.value))}>
+            <AdaptiveSelect className={selector} value={anio} onChange={e => setAnio(Number(e.target.value))}>
               {Array.from({ length: Math.max(1, anioActual - 2024 + 2) }, (_, i) => anioActual + 1 - i).map(year => <option key={year} value={year}>{year}</option>)}
-            </select>
+            </AdaptiveSelect>
           </label>
           <label className="space-y-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Semestre
-            <select className={selector} value={semestre} onChange={e => setSemestre(Number(e.target.value) as 1 | 2)}>
+            <AdaptiveSelect className={selector} value={semestre} onChange={e => setSemestre(Number(e.target.value) as 1 | 2)}>
               <option value={1}>Enero – junio</option><option value={2}>Julio – diciembre</option>
-            </select>
+            </AdaptiveSelect>
           </label>
         </> : <>
           <label className="space-y-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Desde
-            <input type="date" className={selector} value={desde} onChange={e => setDesde(e.target.value)} />
+            <LocalDateInput type="date" className={selector} value={desde} onChange={e => setDesde(e.target.value)} />
           </label>
           <label className="space-y-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Hasta
-            <input type="date" className={selector} value={hasta} min={desde || undefined} onChange={e => setHasta(e.target.value)} />
+            <LocalDateInput type="date" className={selector} value={hasta} min={desde || undefined} onChange={e => setHasta(e.target.value)} />
           </label>
         </>}
         <label className="space-y-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Comunidad
-          <select className={selector} disabled={!online || cargandoOpciones || !!errorOpciones} value={comunidadId ?? ''} onChange={e => { setComunidadId(e.target.value ? Number(e.target.value) : undefined); setFamiliaId(undefined) }}>
+          <AdaptiveSelect className={selector} disabled={!online || cargandoOpciones || !!errorOpciones} value={comunidadId ?? ''} onChange={e => { setComunidadId(e.target.value ? Number(e.target.value) : undefined); setFamiliaId(undefined) }}>
             <option value="">Todas las comunidades</option>
             {opciones.comunidades.map(item => <option key={item.id} value={item.id}>{item.nombre}</option>)}
-          </select>
+          </AdaptiveSelect>
         </label>
         <label className="space-y-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Familia
-          <select className={selector} disabled={!online || cargandoOpciones || !!errorOpciones} value={familiaId ?? ''} onChange={e => setFamiliaId(e.target.value ? Number(e.target.value) : undefined)}>
+          <AdaptiveSelect className={selector} disabled={!online || cargandoOpciones || !!errorOpciones} value={familiaId ?? ''} onChange={e => setFamiliaId(e.target.value ? Number(e.target.value) : undefined)}>
             <option value="">Todas las familias</option>
             {familiasVisibles.map(item => <option key={item.id} value={item.id}>{item.nombreReferencia}</option>)}
-          </select>
+          </AdaptiveSelect>
         </label>
       </div>
       {!rangoValido && <p role="alert" className="mt-3 text-sm text-error-600">Selecciona un rango válido de hasta 731 días.</p>}
@@ -167,11 +169,11 @@ export default function ProduccionSemestralReportPage() {
         <p className="text-sm text-gray-500 dark:text-gray-400">{informeVigente ? `${informeVigente.periodo.desde} al ${informeVigente.periodo.hasta}` : 'Selecciona un período para consultar.'}</p>
         {puedeExportar && <div className="flex flex-wrap items-end gap-2">
           <label className="space-y-1 text-xs text-gray-500 dark:text-gray-400">Categoría de Excel
-            <select className={`${selector} min-w-44`} value={vistaExcel} onChange={e => setVistaExcel(e.target.value as typeof vistaExcel)}>
+            <AdaptiveSelect className={`${selector} min-w-44`} value={vistaExcel} onChange={e => setVistaExcel(e.target.value as typeof vistaExcel)}>
               <option value="agricola">Producción agrícola</option>
               <option value="ventas-cultivo">Ventas por cultivo</option>
               <option value="ventas-detalle">Detalle de ventas</option>
-            </select>
+            </AdaptiveSelect>
           </label>
           <Button onClick={() => void exportar()} disabled={!online || !informeVigente || cargando || descargando}><Download size={17}/>{descargando ? 'Generando…' : 'Exportar Excel'}</Button>
         </div>}
@@ -199,7 +201,7 @@ export default function ProduccionSemestralReportPage() {
         <Card className="dashboard-content-enter"><CardHeader title="Evolución de cosechas" description="Kilogramos registrados por mes."/><CardBody>
           {graficas && graficas.kilos.some(v => v > 0) ? <ProAreaChart labels={graficas.etiquetas} series={[{ name: 'Producción', data: graficas.kilos }]} unit="kg" ariaLabel="Evolución de kilogramos cosechados por mes" height={290}/> : vacio}
         </CardBody></Card>
-        <Card className="dashboard-content-enter"><CardHeader title="Ventas por mes" actions={<select className={`${selector} w-28`} aria-label="Moneda de la gráfica de ventas" value={monedaGrafica} onChange={e => setMonedaGrafica(e.target.value as 'GTQ' | 'USD')}><option value="GTQ">GTQ</option><option value="USD">USD equiv.</option></select>}/><CardBody>
+        <Card className="dashboard-content-enter"><CardHeader title="Ventas por mes" actions={<AdaptiveSelect className={`${selector} w-28`} aria-label="Moneda de la gráfica de ventas" value={monedaGrafica} onChange={e => setMonedaGrafica(e.target.value as 'GTQ' | 'USD')}><option value="GTQ">GTQ</option><option value="USD">USD equiv.</option></AdaptiveSelect>}/><CardBody>
           {graficas && (monedaGrafica === 'GTQ' ? graficas.gtq : graficas.usd).some(v => v > 0) ? <ProBarChart labels={graficas.etiquetas} series={[{ name: monedaGrafica === 'USD' ? 'USD equiv.' : 'GTQ', data: monedaGrafica === 'GTQ' ? graficas.gtq : graficas.usd }]} unit={monedaGrafica} ariaLabel={`Ventas mensuales en ${monedaGrafica}`} height={290}/> : vacio}
         </CardBody></Card>
         <Card className="dashboard-content-enter"><CardHeader title="Cultivos con mayor producción" description="Comparación por kilogramos."/><CardBody>

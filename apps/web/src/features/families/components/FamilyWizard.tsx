@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { Check, ClipboardCheck, HeartHandshake, LoaderCircle, MapPin, Pencil, Phone, Plus, Trash2, UserRound, UsersRound, Home } from 'lucide-react'
@@ -234,10 +235,10 @@ export default function FamilyWizard({ communities, onCreated }: { communities: 
         <div className="space-y-6"><FormGrid>
           {textField('nombreReferencia', 'Nombre de referencia', draft.nombreReferencia, (value) => changeGeneral('nombreReferencia', value), 'text', true, MAX_FAMILY_NAME)}
           <FormField id="wizard-comunidadId" label="Comunidad" required error={errors.comunidadId}>
-            <select className={controlClass} required value={draft.comunidadId} onChange={(event) => changeGeneral('comunidadId', event.target.value)}>
+            <AdaptiveSelect className={controlClass} required value={draft.comunidadId} onChange={(event) => changeGeneral('comunidadId', event.target.value)}>
               <option value="">Selecciona una comunidad</option>
               {communities.map((item) => <option key={item.id} value={item.id}>{item.nombre} — {item.municipio.nombre}</option>)}
-            </select>
+            </AdaptiveSelect>
           </FormField>
           <FormField id="wizard-municipio" label="Municipio"><input className={controlClass} readOnly value={community?.municipio.nombre ?? ''} /></FormField>
           {textField('fechaIngreso', 'Fecha de ingreso', draft.fechaIngreso, (value) => changeGeneral('fechaIngreso', value), 'date', true)}
@@ -252,16 +253,16 @@ export default function FamilyWizard({ communities, onCreated }: { communities: 
           <div><div className="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-200"><UserRound size={17} className="text-brand-500" />Información personal</div><FormGrid>{textField(memberField(row.localId, 'nombreCompleto'), 'Nombre completo', row.nombreCompleto, (value) => changeMember(row.localId, 'nombreCompleto', value), 'text', true, MAX_MEMBER_NAME)}
             {textField(memberField(row.localId, 'fechaNacimiento'), 'Fecha de nacimiento', row.fechaNacimiento, (value) => changeMember(row.localId, 'fechaNacimiento', value), 'date', true)}
             <FormField id={`wizard-${memberField(row.localId, 'sexo')}`} label="Sexo" required error={errors[memberField(row.localId, 'sexo')]}>
-              <select className={controlClass} required value={row.sexo} onChange={(event) => changeMember(row.localId, 'sexo', event.target.value)}>
+              <AdaptiveSelect className={controlClass} required value={row.sexo} onChange={(event) => changeMember(row.localId, 'sexo', event.target.value)}>
                 <option value="">Selecciona el sexo</option>
                 {memberSexOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-              </select>
+              </AdaptiveSelect>
             </FormField>
             <FormField id={`wizard-${memberField(row.localId, 'parentesco')}`} label="Rol" required error={errors[memberField(row.localId, 'parentesco')]}>
-              <select className={controlClass} required value={row.parentesco} onChange={(event) => changeMember(row.localId, 'parentesco', event.target.value)}>
+              <AdaptiveSelect className={controlClass} required value={row.parentesco} onChange={(event) => changeMember(row.localId, 'parentesco', event.target.value)}>
                 <option value="">Selecciona un rol</option>
                 {memberRelationshipOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-              </select>
+              </AdaptiveSelect>
             </FormField>
             {row.parentesco === 'Otro' && textField(memberField(row.localId, 'otroRol'), 'Especificar rol', row.otroRol, (value) => changeMember(row.localId, 'otroRol', value), 'text', true, 60)}
           </FormGrid></div>
@@ -276,7 +277,7 @@ export default function FamilyWizard({ communities, onCreated }: { communities: 
               <div className="flex flex-col gap-4 border-b border-gray-200 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800"><div className="flex min-w-0 items-center gap-3"><span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300"><HeartHandshake size={21} /></span><div className="min-w-0"><p className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Programa {index + 1}</p><h3 className="truncate font-semibold text-gray-900 dark:text-white">{options.find(({ id }) => id === Number(row.programaId))?.nombre || 'Programa por seleccionar'}</h3></div></div><Button type="button" variant="danger" size="sm" disabled={draft.programas.length <= 1} aria-label={`Quitar programa ${index + 1}`} onClick={() => removeRow('programas', row.localId)}><Trash2 size={16} />Quitar</Button></div>
               {collectionError(`programas.${row.localId}`)}
               <FormGrid><FormField id={`wizard-${programField(row.localId, 'programaId')}`} label="Programa" required error={errors[programField(row.localId, 'programaId')]}>
-                <select className={controlClass} required value={row.programaId} onChange={(event) => changeProgram(row.localId, 'programaId', event.target.value)}><option value="">Selecciona un programa</option>{options.map((option) => <option key={option.id} value={option.id} disabled={draft.programas.some((other) => other.localId !== row.localId && Number(other.programaId) === option.id)}>{option.nombre}</option>)}</select>
+                <AdaptiveSelect className={controlClass} required value={row.programaId} onChange={(event) => changeProgram(row.localId, 'programaId', event.target.value)}><option value="">Selecciona un programa</option>{options.map((option) => <option key={option.id} value={option.id} disabled={draft.programas.some((other) => other.localId !== row.localId && Number(other.programaId) === option.id)}>{option.nombre}</option>)}</AdaptiveSelect>
               </FormField>
                 {textField(programField(row.localId, 'fechaIngreso'), 'Fecha de ingreso', row.fechaIngreso, (value) => changeProgram(row.localId, 'fechaIngreso', value), 'date')}
                 {textField(programField(row.localId, 'fechaSalida'), 'Fecha de salida', row.fechaSalida, (value) => changeProgram(row.localId, 'fechaSalida', value), 'date')}

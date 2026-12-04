@@ -7,6 +7,6 @@ export function formatAgriculturalDate(value: string | null | undefined): string
   if (Number.isNaN(date.getTime()) || date.getUTCFullYear() !== Number(match[1]) ||
       date.getUTCMonth() + 1 !== Number(match[2]) || date.getUTCDate() !== Number(match[3])) return value
   return new Intl.DateTimeFormat('es-GT', {
-    day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC',
+    day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC',
   }).format(date)
 }

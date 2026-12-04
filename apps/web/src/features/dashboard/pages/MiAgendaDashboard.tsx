@@ -11,7 +11,7 @@ function fechaCorta(fecha: string | null, hoy: string) {
   if (!fecha) return 'Sin fecha límite'
   if (fecha === hoy) return 'Hoy'
   const [year, month, day] = fecha.split('-').map(Number)
-  return new Intl.DateTimeFormat('es-GT', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  return new Intl.DateTimeFormat('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(Date.UTC(year, month - 1, day, 12)))
 }
 

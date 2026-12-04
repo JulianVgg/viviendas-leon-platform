@@ -1,3 +1,5 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState, type FormEvent } from 'react'
 import Dialog from '@/components/ui/Dialog'
 import Alert from '@/components/ui/Alert'
@@ -80,16 +82,16 @@ export default function RegistrarCosechaDialog({ cycle, cycleNumber, onClose, on
       {loading && <LoadingState label="Cargando unidades..." />}
       {!online && <Alert variant="warning">Se requiere conexión para guardar la cosecha.</Alert>}
       <FormField id="harvest-date-scoped" label="Fecha de cosecha" required error={fieldErrors.fechaCosecha}>
-        <input id="harvest-date-scoped" type="date" required max={todayGuatemala()} className={formControlClassName} value={date} onChange={event => setDate(event.target.value)} />
+        <LocalDateInput id="harvest-date-scoped" type="date" required max={todayGuatemala()} className={formControlClassName} value={date} onChange={event => setDate(event.target.value)} />
       </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="harvest-amount-scoped" label="Cantidad cosechada" required error={fieldErrors.cantidad}>
           <input id="harvest-amount-scoped" type="number" required min={unit?.tipo === 'kg' ? '0.001' : '1'} max={unit?.tipo === 'kg' ? '999999999.999' : '999999999'} step={unit?.tipo === 'kg' ? '0.001' : '1'} className={formControlClassName} value={amount} onChange={event => setAmount(event.target.value)} />
         </FormField>
         <FormField id="harvest-unit-scoped" label="Unidad" required error={fieldErrors.unidadMedidaId}>
-          <select id="harvest-unit-scoped" required className={formControlClassName} value={unitId} onChange={event => setUnitId(event.target.value)}>
+          <AdaptiveSelect id="harvest-unit-scoped" required className={formControlClassName} value={unitId} onChange={event => setUnitId(event.target.value)}>
             <option value="">Seleccionar unidad</option>{units.map(item => <option key={item.id} value={item.id}>{item.nombre} ({item.abreviatura || item.codigo})</option>)}
-          </select>
+          </AdaptiveSelect>
         </FormField>
       </div>
       <FormField id="harvest-notes-scoped" label="Observaciones" error={fieldErrors.observaciones}>

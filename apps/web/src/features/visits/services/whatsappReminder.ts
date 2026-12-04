@@ -19,7 +19,7 @@ export async function getWhatsAppReminder(visitId: number, signal?: AbortSignal)
 
 export function mensajeDeRecordatorio(fechaISO: string): string {
   const fecha = new Date(`${fechaISO}T12:00:00Z`).toLocaleDateString('es-GT', {
-    timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric',
+    timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric',
   })
   return `Buen día. Le saludamos de Viviendas León.\n\nLe recordamos que tenemos programada una visita técnica para el día ${fecha}.\n\nSi necesita coordinar algún detalle, puede responder a este mensaje. ¡Gracias!`
 }

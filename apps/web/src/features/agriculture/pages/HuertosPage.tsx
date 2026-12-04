@@ -1,3 +1,5 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, ImagePlus, Layers3, Plus, Search, Warehouse } from 'lucide-react'
@@ -126,7 +128,7 @@ export default function HuertosPage() {
       <ComponentCard title={`${groupName} · Huertos`} description="" actions={<Button type="button" variant="secondary" size="sm" onClick={() => chooseGroup(null)}><ArrowLeft size={16}/> Volver a categorías</Button>}>
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <label className="relative min-w-[220px] flex-1"><Search size={17} className="pointer-events-none absolute left-3 top-3.5 text-gray-400"/><input aria-label="Buscar huertos" value={query} maxLength={120} onChange={event => { setQuery(event.target.value); setPage(1) }} placeholder="Buscar huerto, familia o comunidad" className={`${formControlClassName} pl-10`}/></label>
-          <select aria-label="Estado" className={`${formControlClassName} w-full sm:w-44`} value={status} onChange={event => { setStatus(event.target.value as Status); setPage(1) }}><option value="TODOS">Todos los estados</option><option value="ACTIVO">Activos</option><option value="PLANIFICADO">Planificados</option><option value="INACTIVO">Inactivos</option></select>
+          <AdaptiveSelect aria-label="Estado" className={`${formControlClassName} w-full sm:w-44`} value={status} onChange={event => { setStatus(event.target.value as Status); setPage(1) }}><option value="TODOS">Todos los estados</option><option value="ACTIVO">Activos</option><option value="PLANIFICADO">Planificados</option><option value="INACTIVO">Inactivos</option></AdaptiveSelect>
           <Badge variant="neutral">{filtered.length} resultados</Badge>
         </div>
         {loading && <LoadingState label="Consultando huertos..." />}
@@ -209,10 +211,10 @@ export function CreateGardenPage() {
     <form onSubmit={(event) => void submit(event)} className="garden-view-enter space-y-6">
       <ComponentCard title="Datos del huerto" description="">
         <FormGrid>
-          <FormField label="Familia beneficiaria" required hint="Se muestran familias con participación activa en Huertos."><select className={formControlClassName} required disabled={loading || saving || !canCreate || Boolean(lockedFamilyId)} value={familyId} onChange={(event) => setFamilyId(event.target.value)}><option value="">Seleccionar familia...</option>{families.map((f) => <option key={f.id} value={f.id}>{familySelectLabel(f.nombreReferencia, f.estado)} · {f.comunidad.nombre}</option>)}</select></FormField>
+          <FormField label="Familia beneficiaria" required hint="Se muestran familias con participación activa en Huertos."><AdaptiveSelect className={formControlClassName} required disabled={loading || saving || !canCreate || Boolean(lockedFamilyId)} value={familyId} onChange={(event) => setFamilyId(event.target.value)}><option value="">Seleccionar familia...</option>{families.map((f) => <option key={f.id} value={f.id}>{familySelectLabel(f.nombreReferencia, f.estado)} · {f.comunidad.nombre}</option>)}</AdaptiveSelect></FormField>
           <GardenClassificationFields value={classification} onChange={setClassification} creating disabled={saving || !canCreate} />
-          <FormField label="Fecha de inicio"><input className={formControlClassName} type="date" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} /></FormField>
-          <FormField label="Estado" required><select className={formControlClassName} required value={estado} onChange={(e) => setEstado(e.target.value)}><option value="PLANIFICADO">Planificado</option><option value="ACTIVO">Activo</option><option value="INACTIVO">Inactivo</option></select></FormField>
+          <FormField label="Fecha de inicio"><LocalDateInput className={formControlClassName} type="date" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} /></FormField>
+          <FormField label="Estado" required><AdaptiveSelect className={formControlClassName} required value={estado} onChange={(e) => setEstado(e.target.value)}><option value="PLANIFICADO">Planificado</option><option value="ACTIVO">Activo</option><option value="INACTIVO">Inactivo</option></AdaptiveSelect></FormField>
           <div className="sm:col-span-2"><FormField label="Observaciones"><textarea className={`${formControlClassName} min-h-28 h-auto`} rows={4} maxLength={2000} value={observaciones} onChange={(e) => setObservaciones(e.target.value)} placeholder="Detalles del terreno, estructura y condiciones iniciales" /></FormField></div>
         </FormGrid>
       </ComponentCard>

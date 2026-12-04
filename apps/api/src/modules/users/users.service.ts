@@ -19,6 +19,7 @@ export async function listarUsuarios() {
       ultimoAcceso: true,
       fechaCreacion: true,
       roles: {
+        where: { rol: { activo: true } },
         select: {
           rol: {
             select: {

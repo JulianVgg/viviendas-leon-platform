@@ -1,3 +1,5 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Form, FormActions, FormGrid, FormSection } from '@/components/forms'
@@ -78,17 +80,17 @@ export default function FamilyForm({ communities, onSave, onCreated, onCancel }:
           <input {...fieldAttributes('nombreReferencia')} className={formControlClassName} required aria-required="true" maxLength={150} value={referenceName} onChange={(event) => setReferenceName(onlyNameCharacters(event.target.value))} />
         </FormField>
         <FormField id="family-comunidadId" label="Comunidad" required error={errors.comunidadId} >
-          <select {...fieldAttributes('comunidadId')} className={formControlClassName} required aria-required="true" value={communityId} onChange={(event) => setCommunityId(event.target.value)}>
+          <AdaptiveSelect {...fieldAttributes('comunidadId')} className={formControlClassName} required aria-required="true" value={communityId} onChange={(event) => setCommunityId(event.target.value)}>
             <option value="">Selecciona una comunidad</option>
             {communities.map((community) => <option key={community.id} value={community.id}>{community.nombre} — {community.municipio.nombre}</option>)}
-          </select>
+          </AdaptiveSelect>
         </FormField>
       </FormGrid>
     </FormSection>
     <FormSection title="Información complementaria"  variant="card">
       <div className="space-y-5">
         <div className="max-w-sm"><FormField id="family-fechaIngreso" label="Fecha de ingreso" error={errors.fechaIngreso} >
-          <input {...fieldAttributes('fechaIngreso')} type="date" className={formControlClassName} value={entryDate} onChange={(event) => setEntryDate(event.target.value)} />
+          <LocalDateInput {...fieldAttributes('fechaIngreso')} type="date" className={formControlClassName} value={entryDate} onChange={(event) => setEntryDate(event.target.value)} />
         </FormField></div>
         <FormField id="family-observaciones" label="Observaciones" error={errors.observaciones} hint="Máximo 2000 caracteres.">
           <textarea {...fieldAttributes('observaciones')} className={`${formControlClassName} h-auto min-h-28 py-2`} rows={4} maxLength={2000} value={observations} onChange={(event) => setObservations(event.target.value)} />

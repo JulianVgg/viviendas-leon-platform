@@ -1,3 +1,5 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Search } from 'lucide-react'
 import Dialog from '@/components/ui/Dialog'
@@ -141,7 +143,7 @@ export default function InstitutionalEventDialog({
         {selected && eventoHaPasado(selected.fechaFin) && <p role="status" className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">Esta actividad ya finalizó.</p>}
         <div>
           <label htmlFor="institutional-event-type" className={labelClass}>Tipo de evento *</label>
-          <select
+          <AdaptiveSelect
             id="institutional-event-type"
             value={data.categoria}
             onChange={event => updateType(event.target.value as InstitutionalCategory)}
@@ -149,7 +151,7 @@ export default function InstitutionalEventDialog({
             className={inputClass}
           >
             {eventTypes.map(type => <option key={type.id} value={type.id}>{type.text}</option>)}
-          </select>
+          </AdaptiveSelect>
         </div>
 
         {data.categoria === 'OTRO' && (
@@ -170,7 +172,7 @@ export default function InstitutionalEventDialog({
 
         <div>
           <label htmlFor="institutional-event-date" className={labelClass}>Fecha *</label>
-          <input
+          <LocalDateInput
             id="institutional-event-date"
             type="date"
             min={todayInGuatemala()}

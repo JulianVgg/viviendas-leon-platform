@@ -140,7 +140,7 @@ export default function OfflineQueueTestPage() {
                   <p className="text-xs text-slate-500">ID: {operation.id}</p>
                   <p className="text-xs text-slate-500">
                     Intentos: {operation.attempts ?? 0}
-                    {operation.lastAttemptAt && ` · Último intento: ${new Date(operation.lastAttemptAt).toLocaleString('es-GT')}`}
+                    {operation.lastAttemptAt && ` · Último intento: ${new Date(operation.lastAttemptAt).toLocaleString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}`}
                   </p>
                   {operation.lastError && <p className="text-xs text-red-600">Error: {operation.lastError}</p>}
                   {canAttempt && (

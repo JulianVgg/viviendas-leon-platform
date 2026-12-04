@@ -1,3 +1,6 @@
+import { displayDate } from '@/app/lib/displayDate'
+import LocalDateInput from '@/components/ui/LocalDateInput'
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useMemo, useState } from 'react'
 import FormField, { formControlClassName } from '@/components/ui/FormField'
 import { getOfflineData, saveOfflineData } from '@/db/offlineDb'
@@ -90,24 +93,24 @@ export default function VisitEconomicsFields({ cycleId, date, userId, value, onC
       {!hideModeSelector && <h5 className="text-sm font-medium text-slate-900 dark:text-white">¿Hubo cosecha o venta real?</h5>}
       {warning && <p role="status" className="text-xs text-amber-700">{warning}</p>}
       {!hideModeSelector && <FormField id={`movement-mode-${cycleId}`} label="Registro confirmado">
-        <select id={`movement-mode-${cycleId}`} className={input} value={mode}
+        <AdaptiveSelect id={`movement-mode-${cycleId}`} className={input} value={mode}
           onChange={event => start(event.target.value as MovimientoMode)}>
           <option value="ninguno">No</option>
           <option value="nueva" disabled={!units.length}>Sí, hubo cosecha</option>
           <option value="existente" disabled={!hasRemoteHarvest || !harvests.length || !currencies.length}>Sí, venta de cosecha anterior</option>
-        </select>
+        </AdaptiveSelect>
       </FormField>}
       {mode === 'nueva' && value?.cosecha && <div className="grid gap-3 sm:grid-cols-3">
         <FormField id={`harvest-date-${cycleId}`} label="Fecha de cosecha">
-          <input id={`harvest-date-${cycleId}`} className={input} type="date" max={date} value={value.cosecha.fechaCosecha}
+          <LocalDateInput id={`harvest-date-${cycleId}`} className={input} type="date" max={date} value={value.cosecha.fechaCosecha}
             onChange={e => updateHarvest({ fechaCosecha: e.target.value })}/>
         </FormField>
         <FormField id={`harvest-unit-${cycleId}`} label="Unidad cosechada">
-          <select id={`harvest-unit-${cycleId}`} className={input} value={value.cosecha.unidadMedidaId || ''}
+          <AdaptiveSelect id={`harvest-unit-${cycleId}`} className={input} value={value.cosecha.unidadMedidaId || ''}
             onChange={e => updateHarvest({ unidadMedidaId: Number(e.target.value) })}>
             <option value="">Seleccionar</option>
             {units.map(unit => <option key={unit.id} value={unit.id}>{unit.nombre}</option>)}
-          </select>
+          </AdaptiveSelect>
         </FormField>
         <FormField id={`harvest-qty-${cycleId}`} label="Cantidad cosechada">
           <input id={`harvest-qty-${cycleId}`} className={input} type="number" min={selectedUnit?.tipo === 'kg' ? '0.001' : '1'}
@@ -116,30 +119,30 @@ export default function VisitEconomicsFields({ cycleId, date, userId, value, onC
         </FormField>
       </div>}
       {mode === 'nueva' && <FormField id={`harvest-sale-${cycleId}`} label="¿Se realizó una venta de esta cosecha?">
-        <select id={`harvest-sale-${cycleId}`} className={input} value={saleRequested ? 'si' : 'no'} disabled={!currencies.length}
+        <AdaptiveSelect id={`harvest-sale-${cycleId}`} className={input} value={saleRequested ? 'si' : 'no'} disabled={!currencies.length}
           onChange={e => { if (e.target.value === 'si') updateSale({}); else if (value?.cosecha) onChange({ cosecha: value.cosecha }) }}>
           <option value="no">No</option><option value="si">Sí</option>
-        </select>
+        </AdaptiveSelect>
       </FormField>}
       {mode === 'existente' && value?.venta && <FormField id={`existing-harvest-${cycleId}`} label="Cosecha existente">
-        <select id={`existing-harvest-${cycleId}`} className={input} value={value.venta.registroProduccionId || ''}
+        <AdaptiveSelect id={`existing-harvest-${cycleId}`} className={input} value={value.venta.registroProduccionId || ''}
           onChange={e => updateSale({ registroProduccionId: Number(e.target.value), unidadMedidaId: 0 })}>
           <option value="">Seleccionar cosecha</option>
-          {harvests.map(item => <option value={item.id} key={item.id}>#{item.id} · {item.fechaFinPeriodo}</option>)}
-        </select>
+          {harvests.map(item => <option value={item.id} key={item.id}>#{item.id} · {displayDate(item.fechaFinPeriodo)}</option>)}
+        </AdaptiveSelect>
       </FormField>}
       {value?.venta && <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <FormField id={`sale-date-${cycleId}`} label="Fecha de venta">
-          <input id={`sale-date-${cycleId}`} className={input} type="date" max={date}
+          <LocalDateInput id={`sale-date-${cycleId}`} className={input} type="date" max={date}
             min={value.cosecha?.fechaCosecha ?? selectedHarvest?.fechaInicioPeriodo} value={value.venta.fechaVenta}
             onChange={e => updateSale({ fechaVenta: e.target.value })}/>
         </FormField>
         <FormField id={`sale-unit-${cycleId}`} label="Unidad vendida">
-          <select id={`sale-unit-${cycleId}`} className={input} value={value.venta.unidadMedidaId || ''}
+          <AdaptiveSelect id={`sale-unit-${cycleId}`} className={input} value={value.venta.unidadMedidaId || ''}
             onChange={e => updateSale({ unidadMedidaId: Number(e.target.value) })}>
             <option value="">Seleccionar</option>
             {saleUnits.map(unit => <option key={unit.id} value={unit.id}>{unit.nombre}</option>)}
-          </select>
+          </AdaptiveSelect>
         </FormField>
         <FormField id={`sale-qty-${cycleId}`} label="Cantidad vendida">
           <input id={`sale-qty-${cycleId}`} className={input} type="number" min="0.001" step="any"
@@ -147,11 +150,11 @@ export default function VisitEconomicsFields({ cycleId, date, userId, value, onC
             onChange={e => updateSale({ cantidad: e.target.value })}/>
         </FormField>
         <FormField id={`sale-currency-${cycleId}`} label="Moneda">
-          <select id={`sale-currency-${cycleId}`} className={input} value={value.venta.monedaId || ''}
+          <AdaptiveSelect id={`sale-currency-${cycleId}`} className={input} value={value.venta.monedaId || ''}
             onChange={e => updateSale({ monedaId: Number(e.target.value) })}>
             <option value="">Seleccionar</option>
             {currencies.map(item => <option key={item.id} value={item.id}>{item.codigo} · {item.nombre}</option>)}
-          </select>
+          </AdaptiveSelect>
         </FormField>
         <FormField id={`sale-price-${cycleId}`} label="Precio real por unidad">
           <input id={`sale-price-${cycleId}`} className={input} type="number" min="0.0001" step="any" value={value.venta.precioUnitario}

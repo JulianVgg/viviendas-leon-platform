@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState } from 'react'
 import '@/features/visits/visits.css'
 import { Link } from 'react-router'
@@ -34,7 +35,7 @@ function formatDate(value: string | null) {
 
   return new Intl.DateTimeFormat('es-GT', {
     day: '2-digit',
-    month: 'short',
+    month: '2-digit',
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(value))
@@ -154,7 +155,7 @@ export default function FamilyListPage({ mode = 'list' }: { mode?: 'list' | 'edi
       >
         {dataOrigin === 'cache' && (
           <Alert variant="warning" title="Consulta sin conexión: copia local" className="mb-5">
-            Se muestra una copia guardada {cachedAt ? new Date(cachedAt).toLocaleString('es-GT') : 'anteriormente'}.
+            Se muestra una copia guardada {cachedAt ? new Date(cachedAt).toLocaleString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'anteriormente'}.
             Puede estar desactualizada y es solo de lectura.
           </Alert>
         )}
@@ -172,7 +173,7 @@ export default function FamilyListPage({ mode = 'list' }: { mode?: 'list' | 'edi
           </FormField>
 
           <FormField label="Estado" id="family-status">
-            <select
+            <AdaptiveSelect
               id="family-status"
               className={formControlClassName}
               value={status}
@@ -184,7 +185,7 @@ export default function FamilyListPage({ mode = 'list' }: { mode?: 'list' | 'edi
               {STATUS_OPTIONS.map((option) => (
                 <option key={option.value || 'all'} value={option.value}>{option.label}</option>
               ))}
-            </select>
+            </AdaptiveSelect>
           </FormField>
 
           <div className="flex flex-wrap gap-2 md:col-span-2 2xl:col-span-1">

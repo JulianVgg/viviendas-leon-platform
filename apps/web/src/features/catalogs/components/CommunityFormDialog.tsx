@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState, type FormEvent } from 'react'
 import Dialog from '@/components/ui/Dialog'
 import Button from '@/components/ui/Button'
@@ -67,10 +68,10 @@ export default function CommunityFormDialog({ open, community, municipalities, o
         <input className={formControlClassName} id="community-name" value={name} maxLength={120} required autoFocus onChange={(e) => setName(e.target.value)} placeholder="Ej. Los Planes" />
       </FormField>
       <FormField id="community-municipality" label="Municipio" required error={errors.municipioId}>
-        <select id="community-municipality" className={formControlClassName} value={municipalityId} required onChange={(e) => setMunicipalityId(e.target.value)}>
+        <AdaptiveSelect id="community-municipality" className={formControlClassName} value={municipalityId} required onChange={(e) => setMunicipalityId(e.target.value)}>
           <option value="">Selecciona un municipio</option>
           {municipalities.map((option) => <option key={option.id} value={option.id}>{option.nombre}</option>)}
-        </select>
+        </AdaptiveSelect>
       </FormField>
       {community && !community.municipio.activo && <Alert variant="warning" title="Municipio inactivo">Selecciona un municipio activo antes de guardar cambios.</Alert>}
       <div className="flex flex-wrap justify-end gap-3 border-t border-gray-100 pt-5 dark:border-gray-800">

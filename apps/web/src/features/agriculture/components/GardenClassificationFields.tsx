@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import FormField, { formControlClassName } from '@/components/ui/FormField'
 import type { GardenClassification } from '../services/gardens'
 
@@ -18,22 +19,22 @@ export function GardenClassificationFields({ value, onChange, disabled = false, 
   return <>
     <FormField label="Clasificación del huerto">
       {creating ? <div className={`${formControlClassName} flex items-center`}>Familiar</div> :
-        <select className={formControlClassName} value={value.tipo ?? ''} disabled={disabled}
+        <AdaptiveSelect className={formControlClassName} value={value.tipo ?? ''} disabled={disabled}
           onChange={event => onChange({ ...value, tipo: (event.target.value || null) as GardenClassification['tipo'] })}>
           <option value="">Sin clasificar</option>
           <option value="FAMILIAR">Familiar</option>
           <option value="COMUNITARIO">Comunitario</option>
-        </select>}
+        </AdaptiveSelect>}
     </FormField>
     <FormField label="Tipo de huerto">
-      <select className={formControlClassName} value={value.entornoCultivo ?? ''} disabled={disabled}
+      <AdaptiveSelect className={formControlClassName} value={value.entornoCultivo ?? ''} disabled={disabled}
         onChange={event => {
           const entornoCultivo = (event.target.value || null) as GardenClassification['entornoCultivo']
           onChange({ ...value, entornoCultivo, detalleEntorno: entornoCultivo === 'OTRO' ? value.detalleEntorno : null })
         }}>
         <option value="">Sin clasificar</option>
         {Object.entries(entornoLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-      </select>
+      </AdaptiveSelect>
     </FormField>
     {value.entornoCultivo === 'OTRO' && <div className="sm:col-span-2">
       <FormField label="Descripción del entorno" required>

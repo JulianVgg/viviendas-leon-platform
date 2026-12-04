@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useMemo, useState } from 'react'
 import { ArrowUpRight, UsersRound } from 'lucide-react'
 import { ProBarChart, ProDonutChart } from '../charts/TailAdminCharts'
@@ -19,11 +20,11 @@ export default function FamiliasProgramasPanel({ datos }: { datos: ResumenFamili
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div><h2 className="text-lg font-semibold text-gray-900 dark:text-white">Familias y programas</h2></div>
       <label className="text-xs font-medium text-gray-500 dark:text-gray-400">Programa
-        <select value={seleccion} onChange={e => setSeleccion(e.target.value === 'todos' ? 'todos' : Number(e.target.value))}
+        <AdaptiveSelect value={seleccion} onChange={e => setSeleccion(e.target.value === 'todos' ? 'todos' : Number(e.target.value))}
           className="ml-3 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200" aria-label="Consultar participación por programa">
           <option value="todos">Todos</option>
           {datos.programas.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-        </select>
+        </AdaptiveSelect>
       </label>
     </div>
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">

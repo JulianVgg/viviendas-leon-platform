@@ -3,12 +3,12 @@ export type UserRole =
   | 'coordination'
   | 'operationsDirector'
   | 'administration'
-  | 'audit'
+  | 'accountant'
 
 export const roleOptions = [
   { id: 'fieldWorker', label: 'Trabajador de campo' },
   { id: 'coordination', label: 'Coordinación' },
   { id: 'operationsDirector', label: 'Dirección operativa' },
   { id: 'administration', label: 'Administración' },
-  { id: 'audit', label: 'Auditoría' },
+  { id: 'accountant', label: 'Contador' },
 ] satisfies { id: UserRole; label: string }[]

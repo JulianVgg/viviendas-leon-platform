@@ -1,3 +1,5 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState, type FormEvent } from 'react'
 import Dialog from '@/components/ui/Dialog'
 import Button from '@/components/ui/Button'
@@ -90,17 +92,17 @@ export default function ProgramFormDialog({ open, program, onClose, onSaved }: P
       </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="program-start" label="Fecha de inicio" error={fieldErrors.fechaInicio}>
-          <input id="program-start" type="date" className={formControlClassName} value={fechaInicio} onChange={(e) => { setFechaInicio(e.target.value); clearError('fechaInicio') }} />
+          <LocalDateInput id="program-start" type="date" className={formControlClassName} value={fechaInicio} onChange={(e) => { setFechaInicio(e.target.value); clearError('fechaInicio') }} />
         </FormField>
         <FormField id="program-end" label="Fecha de finalización" error={fieldErrors.fechaFin}>
-          <input id="program-end" type="date" className={formControlClassName} value={fechaFin} min={fechaInicio || undefined} onChange={(e) => { setFechaFin(e.target.value); clearError('fechaFin') }} />
+          <LocalDateInput id="program-end" type="date" className={formControlClassName} value={fechaFin} min={fechaInicio || undefined} onChange={(e) => { setFechaFin(e.target.value); clearError('fechaFin') }} />
         </FormField>
       </div>
       <FormField id="program-state" label="Estado" required error={fieldErrors.estado}>
-        <select id="program-state" className={formControlClassName} value={estado} onChange={(e) => setEstado(e.target.value as ProgramState)}>
+        <AdaptiveSelect id="program-state" className={formControlClassName} value={estado} onChange={(e) => setEstado(e.target.value as ProgramState)}>
           <option value="ACTIVO">Activo — disponible para nuevas familias</option>
           <option value="INACTIVO">Inactivo — solo consulta histórica</option>
-        </select>
+        </AdaptiveSelect>
       </FormField>
       {program && program.participacionesCount > 0 && <Alert variant="info" title="Historial protegido">
         Las {program.participacionesCount} participaciones vinculadas permanecerán registradas al editar o desactivar este programa.

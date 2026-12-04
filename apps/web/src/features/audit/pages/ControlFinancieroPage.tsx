@@ -1,3 +1,5 @@
+import { displayDate } from '@/app/lib/displayDate'
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Download, RefreshCw, WalletCards, Receipt, Coins, CircleAlert } from 'lucide-react'
 import PageMeta from '@/components/common/PageMeta'
@@ -91,15 +93,15 @@ export default function ControlFinancieroPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4">
           <label className="space-y-1 text-sm">Año
-            <select className={inputClass} value={year} onChange={e => setYear(Number(e.target.value))}>{Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i).map(y => <option key={y} value={y}>{y}</option>)}</select>
+            <AdaptiveSelect className={inputClass} value={year} onChange={e => setYear(Number(e.target.value))}>{Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i).map(y => <option key={y} value={y}>{y}</option>)}</AdaptiveSelect>
           </label>
           <label className="space-y-1 text-sm">Período
-            <select className={inputClass} value={tipo} onChange={e => setTipo(e.target.value as 'mes' | 'semestre')}><option value="mes">Mes</option><option value="semestre">Semestre</option></select>
+            <AdaptiveSelect className={inputClass} value={tipo} onChange={e => setTipo(e.target.value as 'mes' | 'semestre')}><option value="mes">Mes</option><option value="semestre">Semestre</option></AdaptiveSelect>
           </label>
           <label className="col-span-2 space-y-1 text-sm">{tipo === 'mes' ? 'Mes' : 'Semestre'}
-            {tipo === 'mes' ? <select className={inputClass} value={mes} onChange={e => setMes(Number(e.target.value))}>
+            {tipo === 'mes' ? <AdaptiveSelect className={inputClass} value={mes} onChange={e => setMes(Number(e.target.value))}>
               {Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{new Intl.DateTimeFormat('es-GT', { month: 'long' }).format(new Date(Date.UTC(2026, i, 1)))}</option>)}
-            </select> : <select className={inputClass} value={semestre} onChange={e => setSemestre(Number(e.target.value) as 1 | 2)}><option value={1}>Enero - junio</option><option value={2}>Julio - diciembre</option></select>}
+            </AdaptiveSelect> : <AdaptiveSelect className={inputClass} value={semestre} onChange={e => setSemestre(Number(e.target.value) as 1 | 2)}><option value={1}>Enero - junio</option><option value={2}>Julio - diciembre</option></AdaptiveSelect>}
           </label>
         </div>
         <Button onClick={() => void exportar()} disabled={!online || !reporte || descargando}><Download size={16}/>{descargando ? 'Generando…' : 'Exportar Excel'}</Button>
@@ -119,7 +121,7 @@ export default function ControlFinancieroPage() {
         {reporte.cultivos.length === 0 ? <p className="text-sm text-gray-500">Sin ventas registradas en este período.</p> : <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-gray-200 text-gray-500"><th className="py-3">Cultivo</th><th>Ventas</th><th>Total GTQ</th><th>Total USD</th></tr></thead><tbody>{reporte.cultivos.map((r, i) => <tr key={`${r.nombre}-${i}`} className="border-b border-gray-100 dark:border-gray-800"><td className="py-3 font-medium">{r.nombre}</td><td>{r.ventas}</td><td>{dinero(r.gtq, 'GTQ')}</td><td>{dinero(r.usd, 'USD')}</td></tr>)}</tbody></table></div>}
       </CardBody></Card>
       <Card><CardHeader title="Últimos movimientos del período" description="Origen de los registros de ventas"/><CardBody>
-        {reporte.movimientos.length === 0 ? <p className="text-sm text-gray-500">Sin movimientos registrados.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[600px] text-left text-sm"><thead><tr className="border-b border-gray-200 text-gray-500"><th className="py-3">Fecha</th><th>Cultivo</th><th>Cantidad</th><th>Importe</th><th>Visita</th></tr></thead><tbody>{[...reporte.movimientos].sort((a,b) => b.fecha.localeCompare(a.fecha)).slice(0, 30).map(v => <tr key={v.id} className="border-b border-gray-100 dark:border-gray-800"><td className="py-3">{v.fecha}</td><td>{v.cultivo}</td><td>{v.cantidad} {v.unidad}</td><td>{v.importe && (v.moneda === 'GTQ' || v.moneda === 'USD') ? dinero(v.importe, v.moneda) : 'Sin importe'}</td><td>{v.visitaId ? `#${v.visitaId}` : '—'}</td></tr>)}</tbody></table></div>}
+        {reporte.movimientos.length === 0 ? <p className="text-sm text-gray-500">Sin movimientos registrados.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[600px] text-left text-sm"><thead><tr className="border-b border-gray-200 text-gray-500"><th className="py-3">Fecha</th><th>Cultivo</th><th>Cantidad</th><th>Importe</th><th>Visita</th></tr></thead><tbody>{[...reporte.movimientos].sort((a,b) => b.fecha.localeCompare(a.fecha)).slice(0, 30).map(v => <tr key={v.id} className="border-b border-gray-100 dark:border-gray-800"><td className="py-3">{displayDate(v.fecha)}</td><td>{v.cultivo}</td><td>{v.cantidad} {v.unidad}</td><td>{v.importe && (v.moneda === 'GTQ' || v.moneda === 'USD') ? dinero(v.importe, v.moneda) : 'Sin importe'}</td><td>{v.visitaId ? `#${v.visitaId}` : '—'}</td></tr>)}</tbody></table></div>}
         {reporte.movimientos.length > 30 && <p className="mt-3 text-xs text-gray-500">El Excel incluye todos los movimientos del período.</p>}
       </CardBody></Card>
     </>}

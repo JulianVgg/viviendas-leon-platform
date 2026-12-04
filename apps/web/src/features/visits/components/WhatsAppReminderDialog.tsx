@@ -1,3 +1,5 @@
+import { displayDate } from '@/app/lib/displayDate'
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useRef, useState } from 'react'
 import Dialog from '@/components/ui/Dialog'
 import Button from '@/components/ui/Button'
@@ -52,7 +54,7 @@ export default function WhatsAppReminderDialog({ visit, onClose }: { visit: Visi
   }
 
   return <Dialog open={Boolean(visit)} onClose={onClose} title="Recordatorio por WhatsApp"
-    description={visit ? `${visit.familyName} · visita del ${visit.date}` : ''}
+    description={visit ? `${visit.familyName} · visita del ${displayDate(visit.date)}` : ''}
     actions={<>
       <Button type="button" variant="secondary" onClick={onClose}>Cerrar</Button>
       <Button type="button" variant="secondary" disabled={!message.trim()} onClick={() => void copyMessage()}>Copiar mensaje</Button>
@@ -65,10 +67,10 @@ export default function WhatsAppReminderDialog({ visit, onClose }: { visit: Visi
       {!loading && data && !data.destinatarios.length && <p role="status" className="rounded-lg bg-amber-50 p-3 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">No hay integrantes activos con teléfono válido y autorización registrada. Actualiza el expediente familiar antes de preparar el envío.</p>}
       {data && data.destinatarios.length > 0 && <>
         <label htmlFor="whatsapp-contacto" className="block font-medium text-slate-800 dark:text-slate-100">Contacto autorizado</label>
-        <select id="whatsapp-contacto" value={recipientId ?? ''} onChange={event => setRecipientId(Number(event.target.value))}
+        <AdaptiveSelect id="whatsapp-contacto" value={recipientId ?? ''} onChange={event => setRecipientId(Number(event.target.value))}
           className="w-full rounded-lg border border-slate-300 bg-white p-2 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
           {data.destinatarios.map(item => <option key={item.id} value={item.id}>{item.nombre} · +{item.telefono}</option>)}
-        </select>
+        </AdaptiveSelect>
         <label htmlFor="whatsapp-mensaje" className="block font-medium text-slate-800 dark:text-slate-100">Mensaje editable</label>
         <textarea id="whatsapp-mensaje" ref={editor} value={message} maxLength={1500} rows={7}
           onChange={event => { setMessage(event.target.value); setNotice('') }}

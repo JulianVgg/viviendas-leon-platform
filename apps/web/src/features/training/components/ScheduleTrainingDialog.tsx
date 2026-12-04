@@ -1,3 +1,5 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState } from 'react'
 import Dialog from '@/components/ui/Dialog'
 import Button from '@/components/ui/Button'
@@ -7,7 +9,7 @@ import { validateTrainingForm, type TrainingErrors } from '../services/trainingF
 import { onlyNameCharacters } from '@/features/families/services/familyFieldRules'
 
 const textAreaClass = `${formControlClassName} h-auto min-h-24 resize-y`
-const formatDate = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString('es-GT', { day: 'numeric', month: 'long', year: 'numeric' })
+const formatDate = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 export default function ScheduleTrainingDialog({ date, onClose, onSaved }: {
   date: string | null
@@ -87,7 +89,7 @@ export default function ScheduleTrainingDialog({ date, onClose, onSaved }: {
       </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Fecha" required error={fieldErrors.fecha}>
-          <input type="date" value={fecha} min={new Intl.DateTimeFormat('sv-SE', {timeZone: 'America/Guatemala'}).format(new Date())} onChange={e => { setFecha(e.target.value); setFieldErrors(old => ({ ...old, fecha: undefined })) }} className={formControlClassName} disabled={saving} />
+          <LocalDateInput type="date" value={fecha} min={new Intl.DateTimeFormat('sv-SE', {timeZone: 'America/Guatemala'}).format(new Date())} onChange={e => { setFecha(e.target.value); setFieldErrors(old => ({ ...old, fecha: undefined })) }} className={formControlClassName} disabled={saving} />
         </FormField>
         <FormField label="Hora de inicio" error={fieldErrors.horaInicio}>
           <input type="time" value={horaInicio} onChange={e => setHoraInicio(e.target.value)} className={formControlClassName} disabled={saving} />
@@ -97,10 +99,10 @@ export default function ScheduleTrainingDialog({ date, onClose, onSaved }: {
         </FormField>
       </div>
       <FormField label="Comunidad" error={fieldErrors.comunidadId}>
-        <select value={comunidadId} onChange={e => { setComunidadId(e.target.value); setFieldErrors(old => ({ ...old, comunidadId: undefined })) }} className={formControlClassName} disabled={saving}>
+        <AdaptiveSelect value={comunidadId} onChange={e => { setComunidadId(e.target.value); setFieldErrors(old => ({ ...old, comunidadId: undefined })) }} className={formControlClassName} disabled={saving}>
           <option value="">Sin comunidad asignada</option>
           {comunidades.map(item => <option key={item.id} value={item.id}>{item.nombre} — {item.municipio.nombre}</option>)}
-        </select>
+        </AdaptiveSelect>
       </FormField>
       {communityWarning && <p role="status" className="text-sm text-amber-700 dark:text-amber-300">{communityWarning}</p>}
       <FormField label="Facilitador" error={fieldErrors.facilitador}>

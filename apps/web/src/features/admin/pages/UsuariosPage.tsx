@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Plus, RefreshCcw, Trash2, UserRound } from 'lucide-react'
@@ -266,10 +267,10 @@ export default function UsuariosPage() {
               <label htmlFor="usuario-telefono" className="block text-sm font-medium">Teléfono</label>
               <input id="usuario-telefono" className={campo} type="tel" value={formulario.telefono} onChange={(e) => setFormulario((v) => ({ ...v, telefono: e.target.value }))} />
               <label htmlFor="usuario-rol" className="block text-sm font-medium">Rol</label>
-              <select id="usuario-rol" className={campo} required value={formulario.rolId || ''} onChange={(e) => setFormulario((v) => ({ ...v, rolId: Number(e.target.value) }))}>
+              <AdaptiveSelect id="usuario-rol" className={campo} required value={formulario.rolId || ''} onChange={(e) => setFormulario((v) => ({ ...v, rolId: Number(e.target.value) }))}>
                 <option value="">Selecciona un rol</option>
                 {roles.filter((r) => r.activo !== false).map((rol) => <option key={rol.id} value={rol.id}>{rol.nombre}</option>)}
-              </select>
+              </AdaptiveSelect>
               {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
               <div className="flex justify-end gap-2 pt-3">
                 <button type="button" className="rounded-lg border border-gray-300 px-4 py-2" onClick={() => setModal(false)}>Cancelar</button>

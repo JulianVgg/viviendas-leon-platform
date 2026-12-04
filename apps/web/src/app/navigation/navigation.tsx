@@ -85,8 +85,8 @@ export const navigationGroups: { id: string; name: string; items: NavigationItem
     id: 'main',
     name: 'Navegación',
     items: [
-      { id: 'dashboard', name: 'Dashboard', path: '/', icon: icons.dashboard, roles: ['fieldWorker', 'coordination', 'operationsDirector', 'administration', 'audit'] },
-      { id: 'profile', name: 'Mi perfil', path: '/mi-perfil', icon: icons.profile, roles: ['fieldWorker', 'coordination', 'operationsDirector', 'administration', 'audit'] },
+      { id: 'dashboard', name: 'Dashboard', path: '/', icon: icons.dashboard, roles: ['fieldWorker', 'coordination', 'operationsDirector', 'administration', 'accountant'] },
+      { id: 'profile', name: 'Mi perfil', path: '/mi-perfil', icon: icons.profile, roles: ['fieldWorker', 'coordination', 'operationsDirector', 'administration', 'accountant'] },
       { id: 'my-calendar', name: 'Mi calendario', path: '', icon: icons.agenda, children: [
         { id: 'calendar-personal', name: 'Calendario', path: '/visitas/agenda', icon: icons.agenda, exact: true },
         { id: 'calendar-institutional', name: 'Calendario', path: '/calendario', icon: icons.institutionalCalendar, exact: true },
@@ -128,13 +128,13 @@ export const navigationGroups: { id: string; name: string; items: NavigationItem
         { id: 'users', name: 'Usuarios', path: '/administracion/usuarios', icon: icons.users },
         { id: 'roles', name: 'Roles y permisos', path: '/administracion/roles-permisos', icon: icons.permissions },
       ] },
-      { id: 'finance', name: 'Control financiero', path: '/finanzas', icon: icons.finance, children: [
+      { id: 'finance', name: 'Control financiero', path: '/finanzas', icon: icons.finance, roles: ['accountant'], children: [
         { id: 'finance-banks', name: 'Bancos', path: '/finanzas/bancos', icon: icons.bank },
         { id: 'finance-cash', name: 'Caja chica', path: '/finanzas/caja-chica', icon: icons.finance },
         { id: 'finance-medical', name: 'Fondos médicos', path: '/finanzas/fondos-medicos', icon: icons.medical },
         { id: 'finance-report', name: 'Informe mensual', path: '/finanzas/informe-mensual', icon: icons.documents },
       ] },
-      { id: 'audit', name: 'Auditoría', path: '/auditoria', icon: icons.audit, roles: ['audit'], children: [
+      { id: 'audit', name: 'Auditoría', path: '/auditoria', icon: icons.audit, roles: ['operationsDirector'], children: [
         { id: 'audit-log', name: 'Bitácora de operaciones', path: '/auditoria/bitacora', icon: icons.history },
       ] },
     ],
@@ -153,6 +153,8 @@ export function navigationForAccount(usuario: PermissionUser) {
       ...grupo,
       items: grupo.items.flatMap((item) => {
         if (item.id === 'audit' && !isDireccionGeneral(usuario)) return []
+        if (item.id === 'finance' && !canViewPath(usuario, '/finanzas/bancos') && !canViewPath(usuario, '/finanzas/caja-chica')
+          && !canViewPath(usuario, '/finanzas/fondos-medicos') && !canViewPath(usuario, '/finanzas/informe-mensual')) return []
         if (item.id === 'my-calendar') {
           const calendario = esTecnicoCampo(usuario) ? 'calendar-personal' : 'calendar-institutional'
           const children = item.children!.filter(child =>

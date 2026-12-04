@@ -1,3 +1,5 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Button from '@/components/ui/Button'
 import Dialog from '@/components/ui/Dialog'
@@ -100,24 +102,24 @@ export default function FamilyProgramDialog({ familyId, open, participation, ava
       {participation ? <FormField id="family-program-readonly" label="Programa" hint="Para conservar el historial, no se puede cambiar el programa de una participación existente.">
         <input id="family-program-readonly" value={existingProgramName} readOnly className={formControlClassName} />
       </FormField> : <FormField id="family-program-select" label="Programa" required error={fieldErrors.programaId}>
-        <select id="family-program-select" value={programId} onChange={(e) => setProgramId(e.target.value)} required className={formControlClassName}>
+        <AdaptiveSelect id="family-program-select" value={programId} onChange={(e) => setProgramId(e.target.value)} required className={formControlClassName}>
           <option value="">Selecciona un programa</option>
           {availablePrograms.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
-        </select>
+        </AdaptiveSelect>
       </FormField>}
       <FormField id="family-program-state" label="Estado de participación" required error={fieldErrors.estado}>
-        <select id="family-program-state" value={estado} onChange={(e) => setEstado(e.target.value)} className={formControlClassName}>
+        <AdaptiveSelect id="family-program-state" value={estado} onChange={(e) => setEstado(e.target.value)} className={formControlClassName}>
           <option value="ACTIVO">Activo</option>
           <option value="FINALIZADO">Finalizado</option>
           <option value="RETIRADO">Retirado</option>
-        </select>
+        </AdaptiveSelect>
       </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="family-program-entry" label="Fecha de ingreso" error={fieldErrors.fechaIngreso}>
-          <input id="family-program-entry" type="date" className={formControlClassName} value={fechaIngreso} onChange={(e) => setFechaIngreso(e.target.value)} />
+          <LocalDateInput id="family-program-entry" type="date" className={formControlClassName} value={fechaIngreso} onChange={(e) => setFechaIngreso(e.target.value)} />
         </FormField>
         <FormField id="family-program-exit" label="Fecha de salida" error={fieldErrors.fechaSalida}>
-          <input id="family-program-exit" type="date" className={formControlClassName} value={fechaSalida} onChange={(e) => setFechaSalida(e.target.value)} />
+          <LocalDateInput id="family-program-exit" type="date" className={formControlClassName} value={fechaSalida} onChange={(e) => setFechaSalida(e.target.value)} />
         </FormField>
       </div>
       <FormField id="family-program-notes" label="Observaciones" error={fieldErrors.observaciones} hint="Máximo 2000 caracteres.">

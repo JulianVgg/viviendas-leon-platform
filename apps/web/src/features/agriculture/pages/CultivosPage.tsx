@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Leaf, Pencil, Plus, RefreshCcw, Search } from 'lucide-react'
 import PageMeta from '@/components/common/PageMeta'
@@ -72,11 +73,11 @@ function CropFormDialog({ open, crop, onClose, onSaved }: DialogProps) {
           onChange={(e) => { setDescripcion(e.target.value); setFieldErrors((old) => ({ ...old, descripcion: '' })) }} placeholder="Descripción opcional del cultivo" />
       </FormField>
       <FormField id="crop-active" label="Estado" required error={fieldErrors.activo}>
-        <select id="crop-active" className={formControlClassName} value={activo ? 'activo' : 'inactivo'}
+        <AdaptiveSelect id="crop-active" className={formControlClassName} value={activo ? 'activo' : 'inactivo'}
           onChange={(e) => setActivo(e.target.value === 'activo')}>
           <option value="activo">Activo — disponible para nuevos ciclos</option>
           <option value="inactivo">Inactivo — conservar únicamente el historial</option>
-        </select>
+        </AdaptiveSelect>
       </FormField>
       {crop && crop.ciclosCount > 0 && <Alert variant="info" title="Ciclos vinculados">
         Este cultivo aparece en {crop.ciclosCount} ciclo(s). Editarlo o desactivarlo no elimina esos registros.
@@ -162,10 +163,10 @@ export default function CultivosPage() {
             value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar cultivo" />
         </label>
         <label><span className="sr-only">Filtrar por estado</span>
-          <select className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
+          <AdaptiveSelect className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900"
             value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
             <option value="todos">Todos</option><option value="activos">Activos</option><option value="inactivos">Inactivos</option>
-          </select>
+          </AdaptiveSelect>
         </label>
       </div>
       {loading ? <LoadingState label="Cargando cultivos..." /> : !filtered.length ?

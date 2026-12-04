@@ -1,16 +1,18 @@
+import AdaptiveSelect from './AdaptiveSelect'
 import { Children, cloneElement, isValidElement, useId, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '@/app/lib/cn'
 
 // Conserva la asociación accesible label/control, el manejo de errores y la API actual.
 export default function FormField({ label, id, hint, error, required, children }: { label: string; id?: string; hint?: string; error?: string; required?: boolean; children: ReactNode }) {
   const generatedId = useId()
-  const nativeControls = Children.toArray(children).filter((child) => isValidElement<HTMLAttributes<HTMLElement>>(child) && ['input', 'select', 'textarea'].includes(String(child.type)))
+  const isControl = (child: ReactNode) => isValidElement<HTMLAttributes<HTMLElement>>(child) && (['input', 'select', 'textarea'].includes(String(child.type)) || child.type === AdaptiveSelect)
+  const nativeControls = Children.toArray(children).filter(isControl)
   const nativeControl = nativeControls.length === 1 && isValidElement<HTMLAttributes<HTMLElement>>(nativeControls[0]) ? nativeControls[0] : undefined
   const fieldId = id ?? nativeControl?.props.id ?? generatedId
   const messageId = error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined
   const controls = Children.map(children, (child) => {
     // Only enhance direct native controls; custom components keep their own contract.
-    if (!nativeControl || !isValidElement<HTMLAttributes<HTMLElement>>(child) || !['input', 'select', 'textarea'].includes(String(child.type))) return child
+    if (!nativeControl || !isControl(child) || !isValidElement<HTMLAttributes<HTMLElement>>(child)) return child
     const controlId = child.props.id ?? fieldId
     if (controlId !== fieldId) return child
     const describedBy = [...new Set([child.props['aria-describedby'], messageId].filter(Boolean).join(' ').split(/\s+/).filter(Boolean))].join(' ')
@@ -29,7 +31,7 @@ export default function FormField({ label, id, hint, error, required, children }
   </div>
 }
 
-// No usar appearance-none aquí: se conservará la flecha nativa en los selects.
+// Mantener las clases de campo de TailAdmin para los selectores personalizados.
 // oxlint-disable-next-line react/only-export-components
 export const formControlClassName = cn(
   'h-11 w-full min-w-0 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs outline-none transition-[border-color,box-shadow,background-color] duration-200 motion-reduce:transition-none placeholder:text-gray-400',

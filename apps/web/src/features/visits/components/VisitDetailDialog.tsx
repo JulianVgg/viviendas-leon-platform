@@ -1,3 +1,4 @@
+import { displayDate } from '@/app/lib/displayDate'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -9,7 +10,7 @@ import Button from '@/components/ui/Button'
 import type { VisitListItem } from '@/features/visits/services/visitService'
 import { mensajeErrorSincronizacion } from '@/features/visits/services/visitSyncFeedback'
 
-const dateLabel = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('es-GT', { day: 'numeric', month: 'long', year: 'numeric' })
+const dateLabel = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric' })
 const filled = (value?: string | number | null) => value !== undefined && value !== null && String(value).trim() !== ''
 
 function Info({ icon, label, value }: { icon: ReactNode; label: string; value?: string | number | null }) {
@@ -98,8 +99,8 @@ export default function VisitDetailDialog({ visit, onClose, extra }: { visit: Vi
             </div>}
             {crop.movimientoReal && <div className="mt-2 rounded-lg border border-slate-200 p-3 text-xs dark:border-slate-700">
               <p className="font-semibold">Movimiento real · {pending ? 'Pendiente de sincronización' : 'Confirmado en Producción'}</p>
-              {crop.movimientoReal.cosecha && <p>Cosecha: {crop.movimientoReal.cosecha.cantidad} · {crop.movimientoReal.cosecha.fechaCosecha}</p>}
-              {crop.movimientoReal.venta && <p>Venta: {crop.movimientoReal.venta.cantidad} · {crop.movimientoReal.venta.fechaVenta}</p>}
+              {crop.movimientoReal.cosecha && <p>Cosecha: {crop.movimientoReal.cosecha.cantidad} · {displayDate(crop.movimientoReal.cosecha.fechaCosecha)}</p>}
+              {crop.movimientoReal.venta && <p>Venta: {crop.movimientoReal.venta.cantidad} · {displayDate(crop.movimientoReal.venta.fechaVenta)}</p>}
               {canReadHarvest && !pending && <Link to="/gestion-agricola/huertos" className="underline text-brand-600">Ver huertos</Link>}
             </div>}
             {filled(crop.observacionesCultivo) && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-200">{crop.observacionesCultivo}</p>}

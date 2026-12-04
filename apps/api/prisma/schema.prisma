@@ -922,6 +922,7 @@ model Usuario {
   finMovimientosCreados FinMovimiento[] @relation("FinMovimientoCreador")
   finMovimientosAnulados FinMovimiento[] @relation("FinMovimientoAnulador")
   finComprobantesCreados FinComprobante[] @relation("FinComprobanteCreador")
+  finInformesMensuales FinInformeMensual[]
   tiposCambioRegistrados TipoCambio[]
   tasasInstitucionales ConfiguracionTipoCambio[]
   informesRevisados ReporteSemestralRevision[] @relation("RevisionReportesUsuario")
@@ -1294,6 +1295,8 @@ model FinMovimiento {
   descripcion String @db.VarChar(500)
   referencia String? @db.VarChar(80)
   beneficiario String? @db.VarChar(120)
+  partidaInforme String? @map("partida_informe") @db.VarChar(40)
+  importeUsd Decimal? @map("importe_usd") @db.Decimal(14,2)
   trasladoId String? @map("traslado_id") @db.Uuid
   creadoPorId Int @map("creado_por_id")
   creadoEn DateTime @default(now()) @map("creado_en") @db.Timestamptz(6)
@@ -1323,6 +1326,16 @@ model FinComprobante {
   movimiento FinMovimiento @relation(fields: [movimientoId], references: [id], onDelete: Restrict)
   creadoPor Usuario @relation("FinComprobanteCreador", fields: [creadoPorId], references: [id])
   @@map("fin_comprobante")
+}
+
+model FinInformeMensual {
+  id Int @id @default(autoincrement())
+  mes String @unique @db.VarChar(7)
+  datos Json
+  actualizadoEn DateTime @default(now()) @map("actualizado_en") @db.Timestamptz(6)
+  actualizadoPorId Int @map("actualizado_por_id")
+  actualizadoPor Usuario @relation(fields: [actualizadoPorId], references: [id], onDelete: Restrict)
+  @@map("fin_informe_mensual")
 }
 
 model ConversacionIa {

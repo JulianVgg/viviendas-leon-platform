@@ -1,3 +1,4 @@
+import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { MapPin, Pencil, Plus, RefreshCcw, Search } from 'lucide-react'
@@ -106,7 +107,7 @@ export default function CommunitiesPage() {
     <Card><CardBody>
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
         <label className="relative flex-1"><span className="sr-only">Buscar comunidad</span><Search className="absolute left-3 top-3 text-gray-400" size={18} /><input className="h-11 w-full rounded-lg border border-gray-300 bg-white pl-10 pr-3 text-sm dark:border-gray-700 dark:bg-gray-900" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por comunidad o municipio" /></label>
-        <label className="flex items-center gap-2 text-sm"><span className="sr-only">Filtrar por estado</span><select className="h-11 rounded-lg border border-gray-300 bg-white px-3 dark:border-gray-700 dark:bg-gray-900" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}><option value="todas">Todas</option><option value="activas">Activas</option><option value="inactivas">Inactivas</option></select></label>
+        <label className="flex items-center gap-2 text-sm"><span className="sr-only">Filtrar por estado</span><AdaptiveSelect className="h-11 rounded-lg border border-gray-300 bg-white px-3 dark:border-gray-700 dark:bg-gray-900" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}><option value="todas">Todas</option><option value="activas">Activas</option><option value="inactivas">Inactivas</option></AdaptiveSelect></label>
       </div>
       {loading ? <LoadingState label="Cargando comunidades..." /> : !filtered.length ? <div className="py-10 text-center text-sm text-gray-500">{communities.length ? 'No hay comunidades que coincidan con la búsqueda.' : 'Todavía no existen comunidades registradas.'}</div> :
         <DataTable caption="Catálogo de comunidades" columns={['Comunidad', 'Municipio', 'Familias', 'Estado', 'Acciones']} rows={filtered.map((c) => [
