@@ -1,3 +1,4 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState, type FormEvent } from 'react'
 import Dialog from '@/components/ui/Dialog'
@@ -91,10 +92,10 @@ export default function ProgramFormDialog({ open, program, onClose, onSaved }: P
       </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="program-start" label="Fecha de inicio" error={fieldErrors.fechaInicio}>
-          <input id="program-start" type="date" className={formControlClassName} value={fechaInicio} onChange={(e) => { setFechaInicio(e.target.value); clearError('fechaInicio') }} />
+          <LocalDateInput id="program-start" type="date" className={formControlClassName} value={fechaInicio} onChange={(e) => { setFechaInicio(e.target.value); clearError('fechaInicio') }} />
         </FormField>
         <FormField id="program-end" label="Fecha de finalización" error={fieldErrors.fechaFin}>
-          <input id="program-end" type="date" className={formControlClassName} value={fechaFin} min={fechaInicio || undefined} onChange={(e) => { setFechaFin(e.target.value); clearError('fechaFin') }} />
+          <LocalDateInput id="program-end" type="date" className={formControlClassName} value={fechaFin} min={fechaInicio || undefined} onChange={(e) => { setFechaFin(e.target.value); clearError('fechaFin') }} />
         </FormField>
       </div>
       <FormField id="program-state" label="Estado" required error={fieldErrors.estado}>

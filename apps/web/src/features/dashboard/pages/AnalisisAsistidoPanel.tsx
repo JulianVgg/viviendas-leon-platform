@@ -43,7 +43,7 @@ function Recomendacion({ dato }: { dato: RecomendacionIA }) {
 function fechaGeneracion(fecha: string): string {
   const date = new Date(fecha)
   return Number.isNaN(date.getTime()) ? 'Fecha no disponible' : date.toLocaleString('es-GT', {
-    timeZone: 'America/Guatemala', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+    timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
   })
 }
 

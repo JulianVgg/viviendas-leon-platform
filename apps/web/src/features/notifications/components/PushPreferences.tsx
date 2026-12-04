@@ -200,7 +200,7 @@ export default function PushPreferences({ usuarioId }: { usuarioId?: number }) {
               <p className="text-sm font-medium text-gray-800 dark:text-gray-100">{dispositivo.navegador || 'Navegador'}
                 {dispositivo.endpointHash === hashActual && <span className="ml-2 text-xs font-normal text-emerald-600">Este dispositivo</span>}
               </p>
-              <p className="text-xs text-gray-500">Registrado: {new Date(dispositivo.fechaCreacion).toLocaleDateString('es-GT')}</p>
+              <p className="text-xs text-gray-500">Registrado: {new Date(dispositivo.fechaCreacion).toLocaleDateString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric'})}</p>
             </div>
             <button type="button" disabled={ocupado} aria-label={`Eliminar ${dispositivo.navegador || 'dispositivo'}`}
               onClick={() => dispositivo.endpointHash === hashActual

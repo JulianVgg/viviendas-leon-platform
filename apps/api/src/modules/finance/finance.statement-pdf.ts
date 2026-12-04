@@ -228,9 +228,9 @@ export function makeBankLedgerPdf(month:string,account:StatementAccount,opening:
   pdf.rule(115,signY,255,signY);pdf.rule(392,signY,540,signY)
   pdf.text(145,signY+13,'F. ADMINISTRADOR',8,true)
   pdf.text(430,signY+13,'F. CONTADOR',8,true)
-  pdf.text(116,signY+27,'NOMBRE: _____________________',7.6)
-  pdf.text(391,signY+27,'NOMBRE: _____________________',7.6)
-  pdf.text(20,signY+58,'FECHA REVISIÓN: __________________',7.7)
+  pdf.text(116,signY+27,`NOMBRE: ${account.administrador||'_____________________'}`,7.6)
+  pdf.text(391,signY+27,`NOMBRE: ${account.contador||'_____________________'}`,7.6)
+  pdf.text(20,signY+58,`FECHA REVISIÓN: ${account.fechaRevision?formatFinancialDate(account.fechaRevision):'__________________'}`,7.7)
   return pdf.build()
 }
 

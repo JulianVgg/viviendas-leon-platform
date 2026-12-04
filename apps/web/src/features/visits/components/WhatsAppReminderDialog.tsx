@@ -1,3 +1,4 @@
+import { displayDate } from '@/app/lib/displayDate'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useRef, useState } from 'react'
 import Dialog from '@/components/ui/Dialog'
@@ -53,7 +54,7 @@ export default function WhatsAppReminderDialog({ visit, onClose }: { visit: Visi
   }
 
   return <Dialog open={Boolean(visit)} onClose={onClose} title="Recordatorio por WhatsApp"
-    description={visit ? `${visit.familyName} · visita del ${visit.date}` : ''}
+    description={visit ? `${visit.familyName} · visita del ${displayDate(visit.date)}` : ''}
     actions={<>
       <Button type="button" variant="secondary" onClick={onClose}>Cerrar</Button>
       <Button type="button" variant="secondary" disabled={!message.trim()} onClick={() => void copyMessage()}>Copiar mensaje</Button>

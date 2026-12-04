@@ -76,7 +76,7 @@ export default function FieldPreparationPage() {
         <div className="flex items-center gap-3"><ShieldCheck size={24} className="text-brand-600"/><h2 className="text-lg font-semibold text-slate-900 dark:text-white">Preparar dispositivo</h2></div>
         <p className="text-sm text-slate-600 dark:text-slate-300">Configura una clave local una vez en este dispositivo. Después, los datos se actualizan solos cuando tengas conexión.</p>
         {summary && <div className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
-          <p className="font-semibold">Última descarga: {new Date(summary.downloadedAt).toLocaleString('es-GT')}</p>
+          <p className="font-semibold">Última descarga: {new Date(summary.downloadedAt).toLocaleString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p>
           <p className="mt-1">{summary.families} familias · {summary.visits} visitas · {summary.cycles} ciclos · {summary.followUps} compromisos</p>
           {summary.storage === 'session' && <p className="mt-2">Solo disponible mientras la aplicación permanezca abierta. Configura la clave local para conservar los datos al cerrarla.</p>}
         </div>}

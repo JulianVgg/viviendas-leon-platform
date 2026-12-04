@@ -1,3 +1,4 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import '../visits.css'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -17,7 +18,7 @@ import {
 } from '@/features/visits/services/visitService'
 
 const card = 'rounded-2xl border border-gray-200 bg-white shadow-theme-xs dark:border-gray-800 dark:bg-gray-900'
-const dateLabel = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('es-GT')
+const dateLabel = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric'})
 const statusName = (item: VisitListItem) => item.syncStatus && item.syncStatus !== 'synced'
   ? item.syncStatus === 'failed' ? 'Error de sincronización' : 'Pendiente de sincronización'
   : item.status === 'PROGRAMADA' ? item.date < todayInGuatemala() ? 'Vencida · Reprogramar' : 'Programada' : item.status === 'REALIZADA' ? 'Realizada' : item.status
@@ -137,8 +138,8 @@ export default function VisitHistoryPage() {
         <AdaptiveSelect aria-label="Filtrar por estado" value={filter} onChange={e => { setFilter(e.target.value); setPage(1) }} className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
           <option value="TODAS">Todos los estados</option><option value="REALIZADA">Realizadas</option><option value="PROGRAMADA">Programadas</option><option value="VENCIDA">Vencidas</option><option value="INCUMPLIDOS">Con compromisos no cumplidos</option><option value="PENDIENTES">Pendientes de sincronizar</option>
         </AdaptiveSelect>
-        <label className="space-y-1 text-xs text-slate-500"><span>Desde</span><input type="date" aria-label="Fecha desde" className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white" value={from} max={to || undefined} onChange={e=>{setFrom(e.target.value);setPage(1)}} /></label>
-        <label className="space-y-1 text-xs text-slate-500"><span>Hasta</span><input type="date" aria-label="Fecha hasta" className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white" value={to} min={from || undefined} onChange={e=>{setTo(e.target.value);setPage(1)}} /></label>
+        <label className="space-y-1 text-xs text-slate-500"><span>Desde</span><LocalDateInput type="date" aria-label="Fecha desde" className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white" value={from} max={to || undefined} onChange={e=>{setFrom(e.target.value);setPage(1)}} /></label>
+        <label className="space-y-1 text-xs text-slate-500"><span>Hasta</span><LocalDateInput type="date" aria-label="Fecha hasta" className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white" value={to} min={from || undefined} onChange={e=>{setTo(e.target.value);setPage(1)}} /></label>
       </div>
       <div className="overflow-x-auto"><table className="w-full min-w-[950px] text-left text-sm"><thead className="bg-gray-50 text-xs font-semibold uppercase text-gray-500 dark:bg-gray-800/40"><tr><th className="px-5 py-3">Familia</th><th className="px-5 py-3">Comunidad</th><th className="px-5 py-3">Fecha</th><th className="px-5 py-3">Responsable</th><th className="px-5 py-3">Estado de visita</th><th className="px-5 py-3">Seguimientos</th><th className="px-5 py-3">Detalle</th></tr></thead>
         <tbody className="divide-y divide-gray-100 dark:divide-gray-800">

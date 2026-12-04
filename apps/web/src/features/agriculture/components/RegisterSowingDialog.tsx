@@ -1,3 +1,4 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
@@ -71,7 +72,7 @@ export default function RegisterSowingDialog({ huertoId, huerto, familia, onClos
           {canManageCatalog && <Link className="mt-2 inline-block text-sm text-brand-600 underline" to="/administracion/cultivos">Administrar catálogo de cultivos</Link>}
         </FormField>}
       <FormField id="sowing-date" label="Fecha de inicio de la siembra" required error={fields.fechaSiembra}>
-        <input id="sowing-date" required className={formControlClassName} type="date" value={siembra} onChange={e => setSiembra(e.target.value)} />
+        <LocalDateInput id="sowing-date" required className={formControlClassName} type="date" value={siembra} onChange={e => setSiembra(e.target.value)} />
       </FormField>
       <FormField id="sowing-amount" label="Cantidad inicial de plantas" error={fields.cantidadPlantas}>
         <input id="sowing-amount" className={formControlClassName} type="number" min={1} max={2147483647} step={1} value={plantas} onChange={e => setPlantas(e.target.value)} />

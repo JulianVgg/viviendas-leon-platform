@@ -1,3 +1,4 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState, type FormEvent } from 'react'
 import { ShieldCheck, RefreshCw } from 'lucide-react'
@@ -120,10 +121,10 @@ export default function AuditLogPage() {
           </AdaptiveSelect>
         </label>
         <label className="space-y-1 text-sm">Desde
-          <input className={inputClass} type="date" value={form.desde} max={form.hasta || undefined} onChange={(e) => setForm({ ...form, desde: e.target.value })} />
+          <LocalDateInput className={inputClass} type="date" value={form.desde} max={form.hasta || undefined} onChange={(e) => setForm({ ...form, desde: e.target.value })} />
         </label>
         <label className="space-y-1 text-sm">Hasta
-          <input className={inputClass} type="date" value={form.hasta} min={form.desde || undefined} onChange={(e) => setForm({ ...form, hasta: e.target.value })} />
+          <LocalDateInput className={inputClass} type="date" value={form.hasta} min={form.desde || undefined} onChange={(e) => setForm({ ...form, hasta: e.target.value })} />
         </label>
       </div>
       <div className="mt-4 flex gap-2">
@@ -143,7 +144,7 @@ export default function AuditLogPage() {
           </tr></thead><tbody className="divide-y divide-gray-100 dark:divide-gray-800">{rows.map((r) => {
             const status = resultado(r)
             return <tr key={r.id}>
-              <td className="whitespace-nowrap px-4 py-3">{new Date(r.fecha).toLocaleString('es-GT')}</td>
+              <td className="whitespace-nowrap px-4 py-3">{new Date(r.fecha).toLocaleString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td>
               <td className="px-4 py-3">{r.usuario?.nombre} {r.usuario?.apellido ?? ''}</td>
               <td className="px-4 py-3">{entidades.find(([id]) => id === r.entidad)?.[1] ?? r.entidad}</td>
               <td className="px-4 py-3">{acciones.find(([id]) => id === r.accion)?.[1] ?? r.accion}</td>

@@ -1,3 +1,4 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Search } from 'lucide-react'
@@ -171,7 +172,7 @@ export default function InstitutionalEventDialog({
 
         <div>
           <label htmlFor="institutional-event-date" className={labelClass}>Fecha *</label>
-          <input
+          <LocalDateInput
             id="institutional-event-date"
             type="date"
             min={todayInGuatemala()}

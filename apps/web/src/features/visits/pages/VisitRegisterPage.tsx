@@ -1,3 +1,5 @@
+import { displayDate } from '@/app/lib/displayDate'
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import '../visits.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -617,8 +619,8 @@ export default function VisitRegisterPage() {
           <SearchableSelect id="visit-family" label="Familia" required disabled={familiesLoading || Boolean(recovery)} value={familyId} onChange={value => { setFamilyId(value); setScheduledVisitId(null) }}
             placeholder={familiesLoading ? 'Cargando familias...' : 'Buscar familia o comunidad...'}
             options={familyOptions.map(f => ({ value: String(f.id), label: `${familySelectLabel(f.nombreReferencia, f.estado)} — ${f.comunidad.nombre}` }))} />
-          <FormField id="visit-date" label="Fecha de visita" required><input id="visit-date" type="date" className={input} value={date} min={recovery ? date : today} max={recovery ? date : today} disabled={Boolean(recovery)} onChange={e => setDate(e.target.value)}/></FormField>
-          {familyId && lastFamilyVisit && <div className="md:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">Última visita: <strong>{lastFamilyVisit.date}</strong> · Próxima sugerida: <strong>{addCivilDays(lastFamilyVisit.date, DIAS_CICLO_VISITA)}</strong></div>}
+          <FormField id="visit-date" label="Fecha de visita" required><LocalDateInput id="visit-date" type="date" className={input} value={date} min={recovery ? date : today} max={recovery ? date : today} disabled={Boolean(recovery)} onChange={e => setDate(e.target.value)}/></FormField>
+          {familyId && lastFamilyVisit && <div className="md:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">Última visita: <strong>{displayDate(lastFamilyVisit.date)}</strong> · Próxima sugerida: <strong>{addCivilDays(lastFamilyVisit.date, DIAS_CICLO_VISITA)}</strong></div>}
           {familyId && overdueVisits.some(v => String(v.familyId) === familyId) && <div role="alert" className="md:col-span-2 rounded-lg border border-rose-300 bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-500/10 dark:text-rose-300">Esta familia tiene una visita programada vencida. <Link className="font-semibold underline" to="/visitas/agenda">Ir al calendario para reprogramarla</Link> antes de registrarla.</div>}
           {familyId && <div className="md:col-span-2 rounded-xl border border-blue-200 bg-blue-50/60 p-4 dark:border-blue-700 dark:bg-blue-500/10">
             <h3 className="text-sm font-semibold text-blue-900 dark:text-blue-200">Visitas programadas de esta familia</h3>
@@ -627,7 +629,7 @@ export default function VisitRegisterPage() {
             : familyScheduled.length ? <div className="mt-3 space-y-2" role="radiogroup" aria-label="Vincular visita programada">
               {familyScheduled.map(visit => <label key={visit.operationId ?? visit.id} className={`flex items-start gap-3 rounded-lg border p-3 text-sm dark:bg-gray-900 ${visit.date < today ? 'border-rose-300 bg-rose-50 dark:bg-rose-500/10' : 'bg-white'} ${scheduledVisitId === visit.id && visit.id !== null ? 'border-brand-500 ring-1 ring-brand-300' : 'border-gray-200 dark:border-gray-700'}`}>
                 <input type="radio" name="scheduled-visit" className="mt-1 accent-brand-500" checked={scheduledVisitId === visit.id && visit.id !== null} disabled={!visit.id || visit.date !== today || Boolean(visit.syncStatus && visit.syncStatus !== 'synced')} onChange={() => { setScheduledVisitId(visit.id); if (visit.capture?.timeSlot) setTurno(visit.capture.timeSlot) }} />
-                <span><strong className="block text-gray-900 dark:text-white">{new Date(`${visit.date}T12:00:00`).toLocaleDateString('es-GT', {day:'numeric', month:'long', year:'numeric'})}</strong>
+                <span><strong className="block text-gray-900 dark:text-white">{new Date(`${visit.date}T12:00:00`).toLocaleDateString('es-GT', {day:'2-digit', month:'2-digit', year:'numeric'})}</strong>
                   <span className="mt-1 block text-xs text-gray-600 dark:text-gray-300">{visit.capture?.timeSlot === 'TARDE' ? 'Turno tarde' : visit.capture?.timeSlot === 'MANANA' ? 'Turno mañana' : 'Sin horario'} · Responsable: {visit.responsibleName || 'Sin dato'}</span>
                   {visit.date < today && <span className="mt-1 block text-xs font-semibold text-rose-700 dark:text-rose-300">Vencida · Reprogramar antes de registrar. <Link to="/visitas/agenda" className="underline">Abrir calendario</Link></span>}
                   {visit.date > today && <span className="mt-1 block text-xs text-blue-700">Esta visita todavía no corresponde a hoy.</span>}
@@ -693,7 +695,7 @@ export default function VisitRegisterPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0"><p className="text-sm font-semibold text-slate-900 dark:text-white">{cycle.cultivo.nombre}</p>
                       <p className="mt-1 text-xs text-slate-500">{cycle.huerto.nombre || `Huerto #${cycle.huertoId}`}</p>
-                      <p className="mt-1 text-xs text-slate-500">{cycle.cantidadPlantas ?? '—'} plantas iniciales · {cycle.fechaSiembra || 'Sin fecha'}</p>
+                      <p className="mt-1 text-xs text-slate-500">{cycle.cantidadPlantas ?? '—'} plantas iniciales · {displayDate(cycle.fechaSiembra) || 'Sin fecha'}</p>
                     </div>
                     <Button size="sm" type="button" variant="secondary" disabled={selectedCycle} onClick={() => addCycleEvaluation(cycle)}>
                       {selectedCycle ? 'Seleccionada' : 'Evaluar'}
@@ -760,8 +762,8 @@ export default function VisitRegisterPage() {
             <summary className="cursor-pointer font-medium text-slate-900 dark:text-white">Producción agrícola</summary>
             {crop.originalMovement ? <div className="mt-4 space-y-3 rounded-xl border border-brand-200 bg-brand-50/50 p-4 text-sm dark:border-brand-800 dark:bg-brand-500/10">
               <p className="font-semibold text-slate-900 dark:text-white">Producción original conservada</p>
-              {crop.originalMovement.cosecha && <p>Cosecha: {crop.originalMovement.cosecha.cantidad} · {crop.originalMovement.cosecha.fechaCosecha}</p>}
-              {crop.originalMovement.venta && <p>Venta: {crop.originalMovement.venta.cantidad} · {crop.originalMovement.venta.fechaVenta} · Precio: Q {crop.originalMovement.venta.precioUnitario}</p>}
+              {crop.originalMovement.cosecha && <p>Cosecha: {crop.originalMovement.cosecha.cantidad} · {displayDate(crop.originalMovement.cosecha.fechaCosecha)}</p>}
+              {crop.originalMovement.venta && <p>Venta: {crop.originalMovement.venta.cantidad} · {displayDate(crop.originalMovement.venta.fechaVenta)} · Precio: Q {crop.originalMovement.venta.precioUnitario}</p>}
               <Button type="button" variant="secondary" onClick={() => updateCrop(crop.id, { originalMovement: undefined })}>Editar producción</Button>
             </div> : <div className="mt-4 space-y-4 rounded-xl bg-slate-50/70 p-4 dark:bg-slate-800/40">
               <div className="grid gap-3 sm:grid-cols-2">
@@ -808,7 +810,7 @@ export default function VisitRegisterPage() {
                 <div className="md:col-span-2"><FormField id={`commitment-${c.id}`} label="Descripción"><textarea id={`commitment-${c.id}`} rows={2} className={`${area} min-h-20`} value={c.text} onChange={e=>updateCommitment(c.id,{text:e.target.value})} /></FormField></div>
                 <FormField id={`owner-${c.id}`} label="Responsable"><AdaptiveSelect id={`owner-${c.id}`} className={input} value={c.category} onChange={e=>updateCommitment(c.id,{category:e.target.value})}><option value="Familia">Familia</option><option value="ONG">ONG</option></AdaptiveSelect></FormField>
                 <FormField id={`due-mode-${c.id}`} label="Revisión"><AdaptiveSelect id={`due-mode-${c.id}`} className={input} value={c.nextVisit ? 'proxima' : 'fecha'} onChange={e=>updateCommitment(c.id,{nextVisit:e.target.value==='proxima',due:e.target.value==='proxima'?'':c.due})}><option value="proxima">Próxima visita</option><option value="fecha">Fecha específica</option></AdaptiveSelect></FormField>
-                {!c.nextVisit && <div className="md:col-span-2"><FormField id={`due-${c.id}`} label="Fecha de revisión"><input id={`due-${c.id}`} type="date" min={today} className={input} value={c.due} onChange={e=>updateCommitment(c.id,{due:e.target.value})}/></FormField></div>}
+                {!c.nextVisit && <div className="md:col-span-2"><FormField id={`due-${c.id}`} label="Fecha de revisión"><LocalDateInput id={`due-${c.id}`} type="date" min={today} className={input} value={c.due} onChange={e=>updateCommitment(c.id,{due:e.target.value})}/></FormField></div>}
               </div>
             </div>)}
           </div>

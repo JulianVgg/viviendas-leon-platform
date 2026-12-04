@@ -22,7 +22,7 @@ const variant = {
 } as const
 
 function dateLabel(value: string | null) {
-  return value ? new Date(value).toLocaleString('es-GT') : 'Aún no registrado'
+  return value ? new Date(value).toLocaleString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'Aún no registrado'
 }
 
 export default function OfflineConnectivityTestPage() {

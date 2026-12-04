@@ -1,3 +1,4 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
@@ -10,7 +11,7 @@ import { useAuth } from '@/features/auth/AuthProvider'
 import { getTrainings, type Training } from '../services/trainingService'
 
 const card = 'rounded-2xl border border-gray-200 bg-white shadow-theme-xs dark:border-gray-800 dark:bg-gray-900'
-const dateLabel = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString('es-GT')
+const dateLabel = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric'})
 const director = (roles: string[]) => roles.some(role => role.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase() === 'direccion general')
 
 export default function TrainingHistoryPage() {
@@ -64,8 +65,8 @@ export default function TrainingHistoryPage() {
         <AdaptiveSelect aria-label="Filtrar por estado" value={filter} onChange={e => setFilter(e.target.value)} className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white">
           <option value="TODAS">Todos los estados</option><option value="REALIZADA">Realizadas</option><option value="PROGRAMADA">Programadas</option>
         </AdaptiveSelect>
-        <label className="text-xs text-gray-500">Desde<input aria-label="Fecha inicial" type="date" value={desde} onChange={e=>setDesde(e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"/></label>
-        <label className="text-xs text-gray-500">Hasta<input aria-label="Fecha final" type="date" min={desde || undefined} value={hasta} onChange={e=>setHasta(e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"/></label>
+        <label className="text-xs text-gray-500">Desde<LocalDateInput aria-label="Fecha inicial" type="date" value={desde} onChange={e=>setDesde(e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"/></label>
+        <label className="text-xs text-gray-500">Hasta<LocalDateInput aria-label="Fecha final" type="date" min={desde || undefined} value={hasta} onChange={e=>setHasta(e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"/></label>
       </div>
       <div className="overflow-x-auto"><table className="w-full min-w-[900px] text-left text-sm"><thead className="bg-gray-50 text-xs font-semibold uppercase text-gray-500 dark:bg-gray-800/40"><tr><th className="px-5 py-3">Tema</th><th className="px-5 py-3">Comunidad</th><th className="px-5 py-3">Fecha</th><th className="px-5 py-3">Facilitador</th><th className="px-5 py-3">Estado</th><th className="px-5 py-3">Familias presentes</th><th className="px-5 py-3">Detalle</th></tr></thead>
         <tbody className="divide-y divide-gray-100 dark:divide-gray-800">{registrosPagina.map(item => <tr key={item.id} className="align-top text-gray-700 dark:text-gray-300">

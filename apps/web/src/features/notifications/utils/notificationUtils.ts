@@ -41,11 +41,11 @@ export function tiempoNotificacion(valor: string): string {
   if (horas < 24) return `Hace ${horas} h`
   const dias = Math.floor(horas / 24)
   if (dias < 7) return `Hace ${dias} ${dias === 1 ? 'día' : 'días'}`
-  return new Intl.DateTimeFormat('es-GT', { day: 'numeric', month: 'short', year: 'numeric' }).format(fecha)
+  return new Intl.DateTimeFormat('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(fecha)
 }
 
 export function fechaNotificacion(valor: string): string {
   const fecha = new Date(valor)
   if (Number.isNaN(fecha.getTime())) return 'Fecha no disponible'
-  return new Intl.DateTimeFormat('es-GT', { dateStyle: 'medium', timeStyle: 'short' }).format(fecha)
+  return new Intl.DateTimeFormat('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(fecha)
 }

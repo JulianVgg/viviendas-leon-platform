@@ -1,3 +1,4 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import { useEffect, useState } from 'react'
 import { CalendarDays, Clock3, MapPin, UserRound, UsersRound } from 'lucide-react'
 import { useNavigate } from 'react-router'
@@ -16,7 +17,7 @@ type Props = { eventoId: number | null; onClose: () => void; onResponded: () => 
 
 function mostrarFecha(fecha: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return fecha
-  return new Intl.DateTimeFormat('es-GT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  return new Intl.DateTimeFormat('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(`${fecha}T12:00:00Z`))
 }
 
@@ -146,7 +147,7 @@ export default function InvitacionDetalleDialog({ eventoId, onClose, onResponded
     {mostrarFormulario && puedeResponder && <div className="mt-4 space-y-3 rounded-xl border border-brand-200 bg-brand-50/30 p-4 dark:border-brand-700 dark:bg-brand-500/5">
       <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100">Proponer nueva fecha</h3>
       <label htmlFor="invitacion-nueva-fecha" className="block text-xs font-medium text-gray-700 dark:text-gray-300">Nueva fecha</label>
-      <input id="invitacion-nueva-fecha" type="date" required min={hoyEnGuatemala()} value={fechaPropuesta}
+      <LocalDateInput id="invitacion-nueva-fecha" type="date" required min={hoyEnGuatemala()} value={fechaPropuesta}
         onChange={e => setFechaPropuesta(e.target.value)} disabled={guardando}
         className="layout-focus min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200" />
       <label htmlFor="invitacion-motivo" className="block text-xs font-medium text-gray-700 dark:text-gray-300">Motivo de reprogramación</label>

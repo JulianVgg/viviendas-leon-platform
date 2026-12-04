@@ -1295,6 +1295,8 @@ model FinMovimiento {
   descripcion String @db.VarChar(500)
   referencia String? @db.VarChar(80)
   beneficiario String? @db.VarChar(120)
+  partidaInforme String? @map("partida_informe") @db.VarChar(40)
+  importeUsd Decimal? @map("importe_usd") @db.Decimal(14,2)
   trasladoId String? @map("traslado_id") @db.Uuid
   creadoPorId Int @map("creado_por_id")
   creadoEn DateTime @default(now()) @map("creado_en") @db.Timestamptz(6)

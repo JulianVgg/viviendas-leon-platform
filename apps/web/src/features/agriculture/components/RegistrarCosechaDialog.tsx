@@ -1,3 +1,4 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState, type FormEvent } from 'react'
 import Dialog from '@/components/ui/Dialog'
@@ -81,7 +82,7 @@ export default function RegistrarCosechaDialog({ cycle, cycleNumber, onClose, on
       {loading && <LoadingState label="Cargando unidades..." />}
       {!online && <Alert variant="warning">Se requiere conexión para guardar la cosecha.</Alert>}
       <FormField id="harvest-date-scoped" label="Fecha de cosecha" required error={fieldErrors.fechaCosecha}>
-        <input id="harvest-date-scoped" type="date" required max={todayGuatemala()} className={formControlClassName} value={date} onChange={event => setDate(event.target.value)} />
+        <LocalDateInput id="harvest-date-scoped" type="date" required max={todayGuatemala()} className={formControlClassName} value={date} onChange={event => setDate(event.target.value)} />
       </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="harvest-amount-scoped" label="Cantidad cosechada" required error={fieldErrors.cantidad}>

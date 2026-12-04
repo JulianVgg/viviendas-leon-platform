@@ -1,3 +1,4 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -89,7 +90,7 @@ export default function FamilyForm({ communities, onSave, onCreated, onCancel }:
     <FormSection title="Información complementaria"  variant="card">
       <div className="space-y-5">
         <div className="max-w-sm"><FormField id="family-fechaIngreso" label="Fecha de ingreso" error={errors.fechaIngreso} >
-          <input {...fieldAttributes('fechaIngreso')} type="date" className={formControlClassName} value={entryDate} onChange={(event) => setEntryDate(event.target.value)} />
+          <LocalDateInput {...fieldAttributes('fechaIngreso')} type="date" className={formControlClassName} value={entryDate} onChange={(event) => setEntryDate(event.target.value)} />
         </FormField></div>
         <FormField id="family-observaciones" label="Observaciones" error={errors.observaciones} hint="Máximo 2000 caracteres.">
           <textarea {...fieldAttributes('observaciones')} className={`${formControlClassName} h-auto min-h-28 py-2`} rows={4} maxLength={2000} value={observations} onChange={(event) => setObservations(event.target.value)} />

@@ -1,3 +1,5 @@
+import { displayDate } from '@/app/lib/displayDate'
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useMemo, useState } from 'react'
 import FormField, { formControlClassName } from '@/components/ui/FormField'
@@ -100,7 +102,7 @@ export default function VisitEconomicsFields({ cycleId, date, userId, value, onC
       </FormField>}
       {mode === 'nueva' && value?.cosecha && <div className="grid gap-3 sm:grid-cols-3">
         <FormField id={`harvest-date-${cycleId}`} label="Fecha de cosecha">
-          <input id={`harvest-date-${cycleId}`} className={input} type="date" max={date} value={value.cosecha.fechaCosecha}
+          <LocalDateInput id={`harvest-date-${cycleId}`} className={input} type="date" max={date} value={value.cosecha.fechaCosecha}
             onChange={e => updateHarvest({ fechaCosecha: e.target.value })}/>
         </FormField>
         <FormField id={`harvest-unit-${cycleId}`} label="Unidad cosechada">
@@ -126,12 +128,12 @@ export default function VisitEconomicsFields({ cycleId, date, userId, value, onC
         <AdaptiveSelect id={`existing-harvest-${cycleId}`} className={input} value={value.venta.registroProduccionId || ''}
           onChange={e => updateSale({ registroProduccionId: Number(e.target.value), unidadMedidaId: 0 })}>
           <option value="">Seleccionar cosecha</option>
-          {harvests.map(item => <option value={item.id} key={item.id}>#{item.id} · {item.fechaFinPeriodo}</option>)}
+          {harvests.map(item => <option value={item.id} key={item.id}>#{item.id} · {displayDate(item.fechaFinPeriodo)}</option>)}
         </AdaptiveSelect>
       </FormField>}
       {value?.venta && <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <FormField id={`sale-date-${cycleId}`} label="Fecha de venta">
-          <input id={`sale-date-${cycleId}`} className={input} type="date" max={date}
+          <LocalDateInput id={`sale-date-${cycleId}`} className={input} type="date" max={date}
             min={value.cosecha?.fechaCosecha ?? selectedHarvest?.fechaInicioPeriodo} value={value.venta.fechaVenta}
             onChange={e => updateSale({ fechaVenta: e.target.value })}/>
         </FormField>

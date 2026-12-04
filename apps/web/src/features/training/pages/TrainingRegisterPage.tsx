@@ -1,3 +1,4 @@
+import { displayDate } from '@/app/lib/displayDate'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -129,7 +130,7 @@ export default function TrainingRegisterPage() {
         <label className="min-w-0 flex-1 text-sm font-medium text-gray-700 dark:text-gray-300">Capacitación
           <AdaptiveSelect value={selectedId || ''} onChange={e => setSelectedId(Number(e.target.value))} disabled={loading || saving} className="mt-2 h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white">
             <option value="">Seleccionar capacitación…</option>
-            {trainings.map(item => <option key={item.id} value={item.id}>{item.tema} · {item.fecha} · {item.estado === 'REALIZADA' ? 'Realizada' : 'Programada'}</option>)}
+            {trainings.map(item => <option key={item.id} value={item.id}>{item.tema} · {displayDate(item.fecha)} · {item.estado === 'REALIZADA' ? 'Realizada' : 'Programada'}</option>)}
           </AdaptiveSelect>
         </label>
         <Button type="button" variant="secondary" size="sm" disabled={loading || saving} onClick={() => void refresh()}><RefreshCw size={16} /> Actualizar</Button>
@@ -138,7 +139,7 @@ export default function TrainingRegisterPage() {
       {!loading && trainings.length === 0 && <p className="mt-3 text-sm text-gray-500">Todavía no hay capacitaciones. <Link className="text-brand-600 underline" to="/visitas/agenda">Agendar una capacitación</Link></p>}
       {selected && <div className="mt-4 rounded-lg bg-gray-50 p-4 text-sm dark:bg-gray-800/40">
         <p className="font-semibold text-gray-900 dark:text-white">{selected.tema}</p>
-        <p className="mt-1 text-gray-500">{selected.fecha} · {selected.comunidad?.nombre ?? 'Sin comunidad específica'} · Facilitador: {selected.facilitadorNombre || 'No indicado'}</p>
+        <p className="mt-1 text-gray-500">{displayDate(selected.fecha)} · {selected.comunidad?.nombre ?? 'Sin comunidad específica'} · Facilitador: {selected.facilitadorNombre || 'No indicado'}</p>
       </div>}
     </section>
     {selected && <section className={card}>

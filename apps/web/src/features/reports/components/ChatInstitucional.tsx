@@ -1,3 +1,4 @@
+import { displayDate } from '@/app/lib/displayDate'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AlertCircle, ArrowUp, Bot, LoaderCircle, MessageCircle, ShieldCheck, Plus, Trash2 } from 'lucide-react'
@@ -10,9 +11,9 @@ const nombreFamilia=(c:CatalogoIA|null,id:number)=>c?.familias.find(x=>x.id===id
 const nombreTecnico=(c:CatalogoIA|null,id:number)=>c?.tecnicos.find(x=>x.id===id)?.nombre ?? c?.participantes.find(x=>x.id===id)?.nombre ?? `Usuario #${id}`
 function detalleAccion(a:AccionIA,c:CatalogoIA|null):string[] {
   switch(a.tipo){
-    case 'agendar_visita':return ['Programar visita técnica',`Familia: ${nombreFamilia(c,a.familiaId)} (#${a.familiaId})`,`Técnico: ${nombreTecnico(c,a.responsableId)} (#${a.responsableId})`,`Fecha: ${a.fecha} · ${a.turno==='MANANA'?'Mañana':'Tarde'}`,'La programación aplica el ciclo semanal existente.']
-    case 'reprogramar_visita':{const v=c?.visitas.find(x=>x.id===a.visitaId);return ['Reprogramar visita',`Visita #${a.visitaId}${v?` · ${nombreFamilia(c,v.familiaId)} · ${v.fecha.slice(0,10)}`:''}`,`Nueva fecha: ${a.fecha}`,`Motivo: ${a.motivo}`]}
-    case 'crear_evento':return ['Crear actividad institucional',a.titulo,`${a.fecha} · ${a.inicio} – ${a.fin}`,`Participantes: ${a.participantesIds.map(id=>nombreTecnico(c,id)).join(', ')||'Ninguno'}`]
+    case 'agendar_visita':return ['Programar visita técnica',`Familia: ${nombreFamilia(c,a.familiaId)} (#${a.familiaId})`,`Técnico: ${nombreTecnico(c,a.responsableId)} (#${a.responsableId})`,`Fecha: ${displayDate(a.fecha)} · ${a.turno==='MANANA'?'Mañana':'Tarde'}`,'La programación aplica el ciclo semanal existente.']
+    case 'reprogramar_visita':{const v=c?.visitas.find(x=>x.id===a.visitaId);return ['Reprogramar visita',`Visita #${a.visitaId}${v?` · ${nombreFamilia(c,v.familiaId)} · ${displayDate(v.fecha)}`:''}`,`Nueva fecha: ${displayDate(a.fecha)}`,`Motivo: ${a.motivo}`]}
+    case 'crear_evento':return ['Crear actividad institucional',a.titulo,`${displayDate(a.fecha)} · ${a.inicio} – ${a.fin}`,`Participantes: ${a.participantesIds.map(id=>nombreTecnico(c,id)).join(', ')||'Ninguno'}`]
     case 'actualizar_compromiso':return ['Actualizar compromiso',c?.compromisos.find(x=>x.id===a.compromisoId)?.texto ?? a.compromisoId,`Estado: ${a.estado==='CUMPLIDO'?'Cumplido':'No cumplido'}`]
     case 'reporte_semestral':return ['Descargar reporte semestral Excel',`Año ${a.anio} · Semestre ${a.semestre}`]
   }

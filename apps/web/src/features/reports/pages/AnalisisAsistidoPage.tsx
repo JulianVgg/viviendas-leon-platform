@@ -20,7 +20,7 @@ const tituloConsulta = (id: EnfoqueAnalisis) => CONSULTAS.find(consulta => consu
 type Consulta = { id: number; meses: MesesAnalisis; enfoque: EnfoqueAnalisis; respuesta: RespuestaAnalisisIA }
 const periodoTexto = (meses: MesesAnalisis) => `últimos ${meses} meses`
 const fechaGt = (fecha: string) => new Intl.DateTimeFormat('es-GT', {
-  timeZone: 'America/Guatemala', dateStyle: 'medium', timeStyle: 'short',
+  timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
 }).format(new Date(fecha))
 
 function AnalisisResultado({ datos }: { datos: RespuestaAnalisisIA }) {

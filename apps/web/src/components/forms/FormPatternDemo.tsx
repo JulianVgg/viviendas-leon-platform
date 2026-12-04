@@ -1,3 +1,4 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useState, type FormEvent } from 'react'
 import Alert from '@/components/ui/Alert'
@@ -172,7 +173,7 @@ export default function FormPatternDemo() {
             <AdaptiveSelect id="demo-visit-responsible" value={values.responsibleId} onChange={(event) => updateVisit({ responsibleId: event.target.value })} className={formControlClassName}>{selectOptions(users)}</AdaptiveSelect>
           </FormField>
           <FormField label="Fecha" id="demo-visit-date" required error={visitErrors.date}>
-            <input id="demo-visit-date" type="date" value={values.date} onChange={(event) => { updateVisit({ date: event.target.value }); setVisitErrors({ ...visitErrors, date: undefined }) }} className={formControlClassName} />
+            <LocalDateInput id="demo-visit-date" type="date" value={values.date} onChange={(event) => { updateVisit({ date: event.target.value }); setVisitErrors({ ...visitErrors, date: undefined }) }} className={formControlClassName} />
           </FormField>
           <FormField label="Condición climática" id="demo-visit-weather">
             <AdaptiveSelect id="demo-visit-weather" value={values.weatherId} onChange={(event) => updateVisit({ weatherId: event.target.value })} className={formControlClassName}>{selectOptions(weather)}</AdaptiveSelect>
@@ -223,7 +224,7 @@ export default function FormPatternDemo() {
             <FormField label={`Insumo ${treatmentIndex + 1}`} id={`${treatmentId}-input`} required error={validationAttempted && !treatment.inputId ? 'El insumo es obligatorio.' : undefined}><AdaptiveSelect id={`${treatmentId}-input`} value={treatment.inputId} onChange={(event) => onChange({ ...evaluation, treatments: evaluation.treatments.map((item, current) => current === treatmentIndex ? { ...item, inputId: event.target.value } : item) })} className={formControlClassName}>{selectOptions(inputs)}</AdaptiveSelect></FormField>
             <FormField label="Cantidad" id={`${treatmentId}-quantity`} required error={validationAttempted && !treatment.quantity ? 'La cantidad es obligatoria.' : undefined}><input id={`${treatmentId}-quantity`} type="number" value={treatment.quantity} onChange={(event) => onChange({ ...evaluation, treatments: evaluation.treatments.map((item, current) => current === treatmentIndex ? { ...item, quantity: event.target.value } : item) })} className={formControlClassName} /></FormField>
             <FormField label="Unidad" id={`${treatmentId}-unit`} required error={validationAttempted && !treatment.unitId ? 'La unidad es obligatoria.' : undefined}><AdaptiveSelect id={`${treatmentId}-unit`} value={treatment.unitId} onChange={(event) => onChange({ ...evaluation, treatments: evaluation.treatments.map((item, current) => current === treatmentIndex ? { ...item, unitId: event.target.value } : item) })} className={formControlClassName}>{selectOptions(units)}</AdaptiveSelect></FormField>
-            <FormField label="Fecha de aplicación" id={`${treatmentId}-date`} required error={validationAttempted && !treatment.date ? 'La fecha de aplicación es obligatoria.' : undefined}><input id={`${treatmentId}-date`} type="date" value={treatment.date} onChange={(event) => onChange({ ...evaluation, treatments: evaluation.treatments.map((item, current) => current === treatmentIndex ? { ...item, date: event.target.value } : item) })} className={formControlClassName} /></FormField>
+            <FormField label="Fecha de aplicación" id={`${treatmentId}-date`} required error={validationAttempted && !treatment.date ? 'La fecha de aplicación es obligatoria.' : undefined}><LocalDateInput id={`${treatmentId}-date`} type="date" value={treatment.date} onChange={(event) => onChange({ ...evaluation, treatments: evaluation.treatments.map((item, current) => current === treatmentIndex ? { ...item, date: event.target.value } : item) })} className={formControlClassName} /></FormField>
             <FormField label="Observaciones" id={`${treatmentId}-observation`}><input id={`${treatmentId}-observation`} value={treatment.observation} onChange={(event) => onChange({ ...evaluation, treatments: evaluation.treatments.map((item, current) => current === treatmentIndex ? { ...item, observation: event.target.value } : item) })} className={formControlClassName} /></FormField>
           </FormGrid>} />
         </div>}

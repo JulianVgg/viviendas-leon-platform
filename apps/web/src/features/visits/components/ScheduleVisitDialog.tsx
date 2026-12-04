@@ -1,3 +1,5 @@
+import { displayDate } from '@/app/lib/displayDate'
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -146,14 +148,14 @@ export default function ScheduleVisitDialog({ date, initialFamilyId, onClose, on
                   className="rounded-md border border-brand-400 px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-500 disabled:opacity-50 dark:border-brand-500 dark:text-brand-300 dark:hover:bg-brand-500/10">Seleccionar fecha</button>)}
           </div>}
           {pending.length ? <div className="mt-2 space-y-1">
-            {pending.map(v => <p key={v.id}>{v.date} · {v.responsibleName}{visitsSameCycle(v.date, scheduledDate) ? ' · Ciclo cubierto' : ''}{v.date < todayInGuatemala() ? ' · Vencida' : ''}</p>)}
+            {pending.map(v => <p key={v.id}>{displayDate(v.date)} · {v.responsibleName}{visitsSameCycle(v.date, scheduledDate) ? ' · Ciclo cubierto' : ''}{v.date < todayInGuatemala() ? ' · Vencida' : ''}</p>)}
             {canMovePending && <Link className="inline-block font-semibold text-brand-700 underline dark:text-brand-300" to="/visitas/agenda" onClick={onClose}>Reprogramar visita</Link>}
           </div> : <p className="mt-1 text-gray-600 dark:text-gray-300">{proposed && proposed <= todayInGuatemala() ? 'Por programar' : 'Sin visita asignada'}</p>}
         </>}
       </div>}
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="schedule-date" label="Fecha de visita" required>
-          <input ref={dateInputRef} id="schedule-date" type="date" min={todayInGuatemala()} value={scheduledDate} onChange={e => setScheduledDate(e.target.value)} disabled={saving || Boolean(success)} className={formControlClassName}/>
+          <LocalDateInput ref={dateInputRef} id="schedule-date" type="date" min={todayInGuatemala()} value={scheduledDate} onChange={e => setScheduledDate(e.target.value)} disabled={saving || Boolean(success)} className={formControlClassName}/>
         </FormField>
         <FormField id="schedule-shift" label="Horario estimado" required>
           <AdaptiveSelect id="schedule-shift" value={timeSlot} onChange={e => setTimeSlot(e.target.value as VisitTimeSlot)} disabled={saving || Boolean(success)} className={formControlClassName}>

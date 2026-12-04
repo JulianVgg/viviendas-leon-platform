@@ -35,7 +35,7 @@ function formatDate(value: string | null) {
 
   return new Intl.DateTimeFormat('es-GT', {
     day: '2-digit',
-    month: 'short',
+    month: '2-digit',
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(value))
@@ -155,7 +155,7 @@ export default function FamilyListPage({ mode = 'list' }: { mode?: 'list' | 'edi
       >
         {dataOrigin === 'cache' && (
           <Alert variant="warning" title="Consulta sin conexión: copia local" className="mb-5">
-            Se muestra una copia guardada {cachedAt ? new Date(cachedAt).toLocaleString('es-GT') : 'anteriormente'}.
+            Se muestra una copia guardada {cachedAt ? new Date(cachedAt).toLocaleString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'anteriormente'}.
             Puede estar desactualizada y es solo de lectura.
           </Alert>
         )}

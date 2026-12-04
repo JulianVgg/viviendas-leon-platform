@@ -234,7 +234,7 @@ export default function OfflineOperationsTestPage() {
                   <p className="mt-2 text-xs text-slate-500">
                     Fecha: {new Date(
                       operation.createdAt,
-                    ).toLocaleString('es-GT')}
+                    ).toLocaleString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
                   </p>
 
                   <p className="mt-1 text-xs text-slate-500">

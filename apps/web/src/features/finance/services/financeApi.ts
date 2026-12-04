@@ -2,7 +2,7 @@ export type FinanceType = 'bancos' | 'caja-chica' | 'fondos-medicos'
 export type Account = { id: number; tipo: string; nombre: string; referencia: string | null; saldoInicial: string; fechaApertura: string; activo: boolean; saldo: string; movimientos: number }
 export type Subaccount = { id: number; nombre: string; saldoInicial: string; saldo: string; activa: boolean }
 export type Category = { id: number; nombre: string; grupo: string }
-export type Movement = { id: number; fecha: string; tipo: 'INGRESO' | 'EGRESO'; importe: string; descripcion: string; referencia: string | null; beneficiario: string | null; categoria: string | null; subcuenta: string | null; subcuentaId: number | null; trasladoId: string | null; anuladoEn: string | null; tieneComprobante: boolean }
+export type Movement = { id: number; fecha: string; tipo: 'INGRESO' | 'EGRESO'; importe: string; descripcion: string; referencia: string | null; beneficiario: string | null; categoria: string | null; subcuenta: string | null; subcuentaId: number | null; trasladoId: string | null; anuladoEn: string | null; tieneComprobante: boolean; partidaInforme?:string|null }
 export type Ledger = { cuenta: Account; mes: string; saldoAnterior: string; resumen: { ingresos: string; egresos: string; total: number }; movimientos: Movement[]; pagina: number; paginas: number }
 const ROOT = '/api/v1/finanzas'
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -37,3 +37,13 @@ export async function download(path: string, filename: string, body?:object) {
   document.body.appendChild(link);link.click();link.remove()
   window.setTimeout(()=>URL.revokeObjectURL(url),60_000)
 }
+
+export async function fetchProof(tipo:FinanceType,id:number):Promise<Blob> {
+  const response=await fetch(`${ROOT}/${tipo}/movimientos/${id}/comprobante`,{credentials:'same-origin',cache:'no-store'})
+  if(!response.ok)throw Error('No se pudo abrir el comprobante.')
+  const blob=await response.blob()
+  if(!['application/pdf','image/jpeg','image/png'].includes(blob.type))throw Error('Formato de comprobante inválido.')
+  return blob
+}
+export type MonthlyCatalog={grupos:Array<{label:string;rows:Array<[string,string]>}>;categorias:Record<string,string>;beneficiarios:Record<string,string>}
+export const getMonthlyCatalog=()=>request<MonthlyCatalog>('/partidas')

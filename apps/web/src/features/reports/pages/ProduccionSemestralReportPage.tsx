@@ -1,3 +1,4 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -143,10 +144,10 @@ export default function ProduccionSemestralReportPage() {
           </label>
         </> : <>
           <label className="space-y-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Desde
-            <input type="date" className={selector} value={desde} onChange={e => setDesde(e.target.value)} />
+            <LocalDateInput type="date" className={selector} value={desde} onChange={e => setDesde(e.target.value)} />
           </label>
           <label className="space-y-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Hasta
-            <input type="date" className={selector} value={hasta} min={desde || undefined} onChange={e => setHasta(e.target.value)} />
+            <LocalDateInput type="date" className={selector} value={hasta} min={desde || undefined} onChange={e => setHasta(e.target.value)} />
           </label>
         </>}
         <label className="space-y-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Comunidad

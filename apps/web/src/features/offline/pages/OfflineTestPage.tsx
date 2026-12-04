@@ -62,7 +62,7 @@ export default function OfflineTestPage() {
             <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
               Origen: {result.source === 'cache' ? 'copia local (IndexedDB)' : 'datos de prueba cargados con conexión'}
             </p>
-            {result.savedAt && <p className="text-xs text-slate-500">Copia guardada: {new Date(result.savedAt).toLocaleString('es-GT')}</p>}
+            {result.savedAt && <p className="text-xs text-slate-500">Copia guardada: {new Date(result.savedAt).toLocaleString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p>}
             {result.data.map((item) => (
               <article key={item.id} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
                 <h3 className="font-semibold text-slate-900 dark:text-white">{item.title}</h3>

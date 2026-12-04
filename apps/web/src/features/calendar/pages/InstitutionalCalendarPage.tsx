@@ -28,7 +28,7 @@ function dayKey(date: Date) {
 }
 const todayKey = () => todayInGuatemala()
 const readableDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('es-GT', {
-  day: 'numeric', month: 'long', year: 'numeric',
+  day: '2-digit', month: '2-digit', year: 'numeric',
 })
 
 // Sólo es una unión para la interfaz. Las visitas siguen en la tabla Visita.

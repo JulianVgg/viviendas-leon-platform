@@ -1,3 +1,4 @@
+import LocalDateInput from '@/components/ui/LocalDateInput'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState } from 'react'
 import Dialog from '@/components/ui/Dialog'
@@ -8,7 +9,7 @@ import { validateTrainingForm, type TrainingErrors } from '../services/trainingF
 import { onlyNameCharacters } from '@/features/families/services/familyFieldRules'
 
 const textAreaClass = `${formControlClassName} h-auto min-h-24 resize-y`
-const formatDate = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString('es-GT', { day: 'numeric', month: 'long', year: 'numeric' })
+const formatDate = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 export default function ScheduleTrainingDialog({ date, onClose, onSaved }: {
   date: string | null
@@ -88,7 +89,7 @@ export default function ScheduleTrainingDialog({ date, onClose, onSaved }: {
       </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Fecha" required error={fieldErrors.fecha}>
-          <input type="date" value={fecha} min={new Intl.DateTimeFormat('sv-SE', {timeZone: 'America/Guatemala'}).format(new Date())} onChange={e => { setFecha(e.target.value); setFieldErrors(old => ({ ...old, fecha: undefined })) }} className={formControlClassName} disabled={saving} />
+          <LocalDateInput type="date" value={fecha} min={new Intl.DateTimeFormat('sv-SE', {timeZone: 'America/Guatemala'}).format(new Date())} onChange={e => { setFecha(e.target.value); setFieldErrors(old => ({ ...old, fecha: undefined })) }} className={formControlClassName} disabled={saving} />
         </FormField>
         <FormField label="Hora de inicio" error={fieldErrors.horaInicio}>
           <input type="time" value={horaInicio} onChange={e => setHoraInicio(e.target.value)} className={formControlClassName} disabled={saving} />

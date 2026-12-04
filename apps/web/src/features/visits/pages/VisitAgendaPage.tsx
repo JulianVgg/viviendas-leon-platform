@@ -28,7 +28,7 @@ import { deleteScheduledVisit, getVisitFollowUps, getVisitList, syncPendingVisit
 const monthLabels = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']
 const weekdays = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']
 const dateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`
-const dateLabel = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('es-GT',{ day:'numeric', month:'short', year:'numeric' })
+const dateLabel = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('es-GT',{ day:'2-digit', month:'2-digit', year:'numeric' })
 const card = 'rounded-2xl border border-gray-200 bg-white shadow-theme-xs dark:border-gray-800 dark:bg-gray-900'
 const visitKey = (visit: VisitListItem) => visit.operationId ?? `visit-${visit.id}`
 type Reminder = { key: string; date: string | null; sortDate: string; family: string; description: string; type: 'visit' | 'followup' | 'institutional' | 'training'; training?: Training; visit?: VisitListItem; followup?: VisitFollowUp; invitation?: DetalleInvitacion }
@@ -428,7 +428,7 @@ export default function VisitAgendaPage() {
       </aside>
     </div>
     <Dialog open={Boolean(expandedDay)} onClose={() => setExpandedDay(null)} title="Registros del día"
-      description={expandedDay ? new Date(`${expandedDay}T12:00:00`).toLocaleDateString('es-GT', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) : undefined}
+      description={expandedDay ? new Date(`${expandedDay}T12:00:00`).toLocaleDateString('es-GT', {weekday:'long', day:'2-digit', month:'2-digit', year:'numeric'}) : undefined}
       className="visit-followup-modal">
       <div className="space-y-2">
         {(expandedDay ? eventosVisibles.get(expandedDay) ?? [] : []).map(event => <button type="button" key={event.key}

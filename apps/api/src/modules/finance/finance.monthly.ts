@@ -11,8 +11,46 @@ export const MONTHLY_GROUPS = [
   {label:'', rows:[['otros','OTROS GASTOS']]},
 ] as const
 const keys = new Set<string>(MONTHLY_GROUPS.flatMap(g=>g.rows.map(r=>r[0])))
-export type MonthlyMovement={id:number;fecha:string;cuenta:string;categoria:string|null;tipo:string;descripcion:string;importe:string}
+// Only unambiguous existing classifications are inferred. Ambiguous expenses
+// require one explicit selection at registration, never a guess from the amount.
+export const MONTHLY_CATEGORY_MAP: Record<string,string> = {
+  'Gastos Administrativos - Internet':'internet',
+  'Gastos Administrativos - Transporte Administrativo':'transporte_admin',
+  'Huerto - Transporte':'transporte','Huerto - Alimentación':'alimentacion',
+  'Huerto - Semillas y pilones':'semillas',
+  'OTROS - Otros gastos':'otros','Otros gastos':'otros',
+}
+export const MONTHLY_BENEFICIARY_MAP: Record<string,string> = {
+  'maybeline chavajay':'maybeline','mario cano':'mario','brenda sahon':'brenda',
+  'brenda sahon matzar':'brenda','yamileth':'agronoma','yohan':'tecnico',
+  'ingeniera agrónoma':'agronoma','técnico agrónomo':'tecnico','tecnico agronomo':'tecnico',
+}
+export function validMonthlyAssignment(tipo:string,key:string):boolean {
+  return key==='excluir'||(tipo==='INGRESO'?key==='transferencia':tipo==='EGRESO'&&(key==='comision'||keys.has(key)))
+}
+export function inferMonthlyAssignment(m:{tipo:string;tipoCuenta?:string;categoria:string|null;beneficiario?:string|null;partidaInforme?:string|null}):string {
+  if(m.partidaInforme&&validMonthlyAssignment(m.tipo,m.partidaInforme))return m.partidaInforme
+  if(m.tipoCuenta==='FONDO_MEDICO')return 'excluir'
+  if(m.tipo==='INGRESO')return m.categoria==='Intereses bancarios'?'excluir':''
+  if(m.categoria==='Servicios profesionales')return MONTHLY_BENEFICIARY_MAP[(m.beneficiario??'').trim().toLowerCase()]??''
+  return MONTHLY_CATEGORY_MAP[m.categoria??'']??''
+}
+export function applyMonthlyAssignments(draft:MonthlyDraft,movements:MonthlyMovement[]) {
+  for(const m of movements){
+    const inferred=inferMonthlyAssignment(m)
+    if(m.partidaInforme||(!draft.asignaciones[m.id]&&inferred))draft.asignaciones[m.id]=inferred
+  }
+  return draft
+}
+export type MonthlyMovement={id:number;fecha:string;cuenta:string;categoria:string|null;tipo:string;descripcion:string;importe:string;tipoCuenta?:string;beneficiario?:string|null;partidaInforme?:string|null;importeUsd?:string|null}
 export type MonthlyDraft={usd:string;gtq:string;saldoAnterior:string;elaborado:string;aprobado:string;revisado:string;partidas:Record<string,{presupuesto:string;manual:string;explicacion:string}>;asignaciones:Record<string,string>}
+/** USD captured at source, not retyped. For old transfers lacking USD retain the explicit historical input. */
+export function useLinkedDollars(draft:MonthlyDraft,movements:MonthlyMovement[]):boolean {
+  const transfers=movements.filter(m=>draft.asignaciones[m.id]==='transferencia')
+  if(!transfers.length||!transfers.every(m=>m.importeUsd&&validAmount(m.importeUsd)))return false
+  draft.usd=(transfers.reduce((s,m)=>s+cent(m.importeUsd!),0)/100).toFixed(2)
+  return true
+}
 export function emptyMonthlyDraft():MonthlyDraft {
   return {usd:'',gtq:'',saldoAnterior:'',elaborado:'',aprobado:'',revisado:'',partidas:Object.fromEntries([...keys].map(k=>[k,{presupuesto:'0',manual:'',explicacion:''}])),asignaciones:{}}
 }
@@ -36,7 +74,7 @@ export function parseMonthlyDraft(value:unknown,movements:MonthlyMovement[]):Mon
     const m=byId.get(id);if(!m||typeof k!=='string'||!(k==='excluir'||(m.tipo==='INGRESO'?k==='transferencia':k==='comision'||keys.has(k))))return null
     draft.asignaciones[id]=k
   }
-  return draft
+  return applyMonthlyAssignments(draft,movements)
 }
 export function calculateMonthly(month:string,draft:MonthlyDraft,movements:MonthlyMovement[]){
   const sum=new Map<string,number>();let pending=0
@@ -45,7 +83,7 @@ export function calculateMonthly(month:string,draft:MonthlyDraft,movements:Month
   if(pending)warnings.push(`${pending} movimiento(s) sin clasificar.`)
   const linkedTransfer=sum.get('transferencia')||0
   if(linkedTransfer&&draft.gtq!=='')warnings.push('La transferencia en quetzales tiene un importe manual y movimientos vinculados. Usa solo uno.')
-  if(!linkedTransfer&&draft.gtq==='')warnings.push('Indica la transferencia recibida en quetzales (o vincula sus movimientos).')
+  if(!linkedTransfer&&draft.gtq===''&&cent(draft.usd)>0)warnings.push('Registra la transferencia VL en Bancos y clasifícala como transferencia recibida VL.')
   if(draft.usd==='')warnings.push('Indica los dólares recibidos.')
   if(draft.saldoAnterior==='')warnings.push('Indica el saldo acumulado anterior.')
   if(!draft.elaborado||!draft.aprobado||!draft.revisado)warnings.push('Completa los tres responsables del informe.')

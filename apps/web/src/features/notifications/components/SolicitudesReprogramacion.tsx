@@ -4,7 +4,7 @@ import { emitirCambioNotificaciones, NOTIFICACIONES_ACTUALIZADAS } from '../serv
 import { obtenerReprogramacionesPendientes, resolverReprogramacion, type SolicitudReprogramacionPendiente, type ResolverReprogramacion } from '../services/invitationsService'
 
 const mostrarFecha = (valor: string) => new Intl.DateTimeFormat('es-GT', {
-  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC',
 }).format(new Date(`${valor}T12:00:00Z`))
 
 /** Solo las solicitudes autorizadas por la API; aceptar/denegar exige rol gestor. */

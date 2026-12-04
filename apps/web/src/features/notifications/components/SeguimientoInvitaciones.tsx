@@ -1,3 +1,4 @@
+import { displayDate } from '@/app/lib/displayDate'
 import AdaptiveSelect from '@/components/ui/AdaptiveSelect'
 import { useEffect, useState } from 'react'
 import { BarChart3, RefreshCw } from 'lucide-react'
@@ -52,7 +53,7 @@ export default function SeguimientoInvitaciones() {
     <AdaptiveSelect id="invitation-selector" value={elegido ?? ''} disabled={!eventos.length} onChange={e => setElegido(Number(e.target.value))}
       className="layout-focus mb-4 min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
       {eventos.length === 0 && <option value="">Sin actividades</option>}
-      {eventos.map(item => <option key={item.eventoId} value={item.eventoId}>{item.titulo} · {item.fechaInicio}</option>)}
+      {eventos.map(item => <option key={item.eventoId} value={item.eventoId}>{item.titulo} · {displayDate(item.fechaInicio)}</option>)}
     </AdaptiveSelect>
     {cargando && !eventos.length && <p role="status" className="text-sm text-gray-500">Cargando actividades...</p>}
     {evento && <>

@@ -218,8 +218,9 @@ export function makeBankLedgerWorkbook(month:string, account:StatementAccount, o
   sh.mergeCells(signatures,2,signatures,4);sh.mergeCells(signatures,6,signatures,8)
   sh.getCell(signatures,2).value='_________________________________';sh.getCell(signatures,6).value='_________________________________'
   sh.getCell(signatures+1,2).value='F. ADMINISTRADOR';sh.getCell(signatures+1,6).value='F. CONTADOR'
-  sh.getCell(signatures+2,2).value='NOMBRE: ______________________';sh.getCell(signatures+2,6).value='NOMBRE: ______________________'
-  sh.getCell(signatures+4,2).value='FECHA REVISIÓN: __________________'
+  sh.mergeCells(signatures+2,2,signatures+2,4);sh.mergeCells(signatures+2,6,signatures+2,8)
+  sh.getCell(signatures+2,2).value=`NOMBRE: ${safe(account.administrador||'______________________')}`;sh.getCell(signatures+2,6).value=`NOMBRE: ${safe(account.contador||'______________________')}`
+  sh.mergeCells(signatures+4,2,signatures+4,5);sh.getCell(signatures+4,2).value=`FECHA REVISIÓN: ${account.fechaRevision?formatFinancialDate(account.fechaRevision):'__________________'}`
   for(const r of [signatures,signatures+1,signatures+2,signatures+4]){
     sh.getRow(r).height=18;for(const col of [2,6])sh.getCell(r,col).font={size:9,bold:r===signatures+1}
   }
