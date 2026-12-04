@@ -45,3 +45,18 @@ export const externalTotals = (rows: Array<{ ingresos: string; egresos: string }
   const egresos = rows.reduce((sum, item) => sum + cents(item.egresos), 0n)
   return { ingresos: displayCents(ingresos), egresos: displayCents(egresos), resultado: displayCents(ingresos - egresos) }
 }
+
+/** Abono colectivo: cada importe corresponde a una subcuenta distinta.
+ * El endpoint registra todas las partidas en una única transacción.
+ */
+export function medicalAllocations(value:unknown, subId:number|null, amount:unknown, tipo:unknown):Array<{subcuentaId:number;importe:string}>|null {
+  if(value===undefined)return subId&&validAmount(amount)?[{subcuentaId:subId,importe:String(amount)}]:null
+  if(tipo!=='INGRESO'||!Array.isArray(value)||value.length<1||value.length>100)return null
+  const seen=new Set<number>(), entries:Array<{subcuentaId:number;importe:string}>=[]
+  for(const item of value){
+    const id=positiveId(item?.subcuentaId)
+    if(!id||seen.has(id)||!validAmount(item?.importe))return null
+    seen.add(id);entries.push({subcuentaId:id,importe:String(item.importe)})
+  }
+  return entries
+}

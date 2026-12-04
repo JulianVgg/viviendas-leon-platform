@@ -5,7 +5,7 @@
 import ExcelJS from 'exceljs'
 import { fileURLToPath } from 'node:url'
 
-export type StatementAccount = { id: number; nombre: string; referencia: string | null; tipo: string; saldoInicial: string }
+export type StatementAccount = { id: number; nombre: string; referencia: string | null; tipo: string; saldoInicial: string; administrador?: string; contador?: string; fechaRevision?: string }
 export type StatementMovement = {
   id: number; fecha: string; tipo: string; importe: string; descripcion: string;
   referencia: string | null; beneficiario: string | null; categoria: string | null;
@@ -66,9 +66,8 @@ export type MedicalStatementGroup = {
 }
 export function medicalStatementGroups(subaccounts: StatementSubaccount[], movements: StatementMovement[], size = 5): MedicalStatementGroup[] {
   if (!Number.isInteger(size) || size < 1) throw Error('Tamaño de grupo inválido')
-  const ordered = [...subaccounts].sort((a,b)=>
-    (a.nombre.trim().toUpperCase()==='VL'?0:1)-(b.nombre.trim().toUpperCase()==='VL'?0:1)
-    || a.nombre.localeCompare(b.nombre,'es') || a.id-b.id)
+  const rank=(name:string)=>{const i=['vl','maybeline','yamileth','yohan','brenda'].indexOf(name.trim().toLowerCase().split(/\s+/)[0]);return i<0?5:i}
+  const ordered = [...subaccounts].sort((a,b)=>rank(a.nombre)-rank(b.nombre)||a.id-b.id)
   const groups: MedicalStatementGroup[] = []
   for(let offset=0;offset<ordered.length;offset+=size) {
     const subs=ordered.slice(offset,offset+size)
@@ -106,7 +105,7 @@ export function medicalStatementGroups(subaccounts: StatementSubaccount[], movem
     const ingresos=amount(Math.round(miembros.reduce((sum,m)=>sum+m.ingresos,0)*100))
     const egresos=amount(Math.round(miembros.reduce((sum,m)=>sum+m.egresos,0)*100))
     const apertura=amount(Math.round(miembros.reduce((sum,m)=>sum+m.apertura,0)*100))
-    groups.push({miembros,filas,ingresos,egresos,disponible:apertura+ingresos,saldoFinal:apertura+ingresos-egresos})
+    groups.push({miembros,filas,ingresos,egresos,disponible:amount(cents(apertura)+cents(ingresos)),saldoFinal:amount(cents(apertura)+cents(ingresos)-cents(egresos))})
   }
   return groups
 }
@@ -238,27 +237,26 @@ export function makeMedicalLedgerWorkbook(month:string, account:StatementAccount
   const book=new ExcelJS.Workbook()
   book.creator='ViviendasLeón · Control financiero'
   const groups=medicalStatementGroups(subaccounts,movements)
-  const fm='"Q "#,##0.00;"-Q "#,##0.00;"Q 0.00"'
+  const fm='"Q "#,##0.00;"-Q "#,##0.00;"Q -"'
   for(const [groupIndex,group] of groups.entries()) {
     const sh=book.addWorksheet(groupIndex===0?'CUENTA MÉDICA':`CUENTA MÉDICA ${groupIndex+1}`,{
       pageSetup:{paperSize:1 as ExcelJS.PaperSize,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,
         margins:{left:0.16,right:0.16,top:0.22,bottom:0.24,header:0.08,footer:0.08}},
     })
-    ;[6,14,20,54,...Array(15).fill(15)].forEach((width,i)=>{sh.getColumn(i+1).width=width})
+    ;[4,12,17,58,...Array(15).fill(13)].forEach((width,i)=>{sh.getColumn(i+1).width=width})
     const logo=book.addImage({filename:fileURLToPath(new URL('../../../assets/bank-ledger-logo.jpg',import.meta.url)),extension:'jpeg'})
-    sh.addImage(logo,{tl:{col:0.2,row:0.1},ext:{width:195,height:40}})
+    sh.addImage(logo,{tl:{col:0.2,row:0.1},ext:{width:295,height:59}})
     for(let i=1;i<=4;i++)sh.getRow(i).height=15
-    sh.mergeCells('D5:S5');sh.getCell('D5').value='LIBRO AUXILIAR DE BANCOS'
-    sh.getCell('D5').font={bold:true,size:11};sh.getCell('D5').alignment={horizontal:'center'}
+    sh.mergeCells('F5:O5');sh.getCell('F5').value='LIBRO AUXILIAR DE BANCOS'
+    sh.getCell('F5').font={bold:true,size:11};sh.getCell('F5').alignment={horizontal:'center'}
     for(const [r,title,value] of [
       [6,'CUENTA BANCARIA:',account.nombre],[7,'NÚMERO DE CUENTA:',account.referencia??''],
-      [8,'MES:',monthLabel(month)],[9,'MONEDA:','QUETZALES'],
+      [8,'MES:',monthLabel(month).replace(' DE ',' ')],[9,'MONEDA:','QUETZALES'],
     ] as Array<[number,string,string]>) {
-      sh.mergeCells(r,1,r,2);sh.getCell(r,1).value=title;sh.getCell(r,1).font={bold:true,size:9}
-      sh.mergeCells(r,3,r,9);sh.getCell(r,3).value=safe(value);sh.getCell(r,3).font={size:9};sh.getRow(r).height=16
+      sh.mergeCells(r,1,r,9);sh.getCell(r,1).value=`${title} ${value}`;sh.getCell(r,1).font={bold:true,italic:true,size:9};sh.getRow(r).height=15
     }
-    sh.mergeCells('L10:N10');sh.getCell('L10').value='Saldos Iniciales';sh.getCell('L10').font={bold:true,size:9}
-    sh.getCell('L10').alignment={horizontal:'right'}
+    sh.mergeCells('E10:K10');sh.getCell('E10').value='Saldos Iniciales';sh.getCell('E10').font={bold:true,size:9}
+    sh.getCell('E10').alignment={horizontal:'center'}
     for(let i=0;i<5;i++){
       const cell=sh.getRow(10).getCell(15+i)
       if(group.miembros[i])cell.value=group.miembros[i].apertura
@@ -266,7 +264,8 @@ export function makeMedicalLedgerWorkbook(month:string, account:StatementAccount
       cell.alignment={horizontal:'right'}
     }
     sh.getRow(10).height=21
-    sh.getRow(11).height=7
+    sh.getRow(11).height=14
+    sh.mergeCells('E11:S11');const movementHeader=sh.getCell('E11');movementHeader.value='MOVIMIENTOS';movementHeader.font={bold:true,size:8};movementHeader.alignment={horizontal:'center',vertical:'middle'};movementHeader.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFBFBFBF'}};movementHeader.border={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}}
     const top=12,second=13
     for(const [from,to,label] of [[1,1,'NO.'],[2,2,'FECHA'],[3,3,'TIPO DE DOC'],[4,4,'DESCRIPCIÓN DEL MOVIMIENTO']] as Array<[number,number,string]>) {
       sh.mergeCells(top,from,second,to)
@@ -279,10 +278,10 @@ export function makeMedicalLedgerWorkbook(month:string, account:StatementAccount
       sh.getRow(second).getCell(5+section*5+member).value=safe(group.miembros[member]?.nombre??'')
     }
     for(let r=top;r<=second;r++){
-      sh.getRow(r).height=r===top?20:32
+      sh.getRow(r).height=r===top?15:17
       for(let col=1;col<=19;col++){
         const cell=sh.getRow(r).getCell(col)
-        cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:r===top?'FFD9D9D9':col<=4?'FFD9D9D9':col<=9?'FFD6E3F0':col<=14?'FFF8ECD4':'FFF1F1F1'}}
+        cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:r===top||col<=4?'FFBFBFBF':['FFD4E2F5','FFFCE3C6','FFDCEAD2','FFEEC5BF','FFFFF0CC'][(col-5)%5]}}
         cell.border={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}}
         cell.font={bold:true,size:r===top?8.3:8,color:{argb:'FF1D2939'}}
         cell.alignment={horizontal:'center',vertical:'middle',wrapText:true}
@@ -292,11 +291,11 @@ export function makeMedicalLedgerWorkbook(month:string, account:StatementAccount
     for(let i=0;i<count;i++){
       const rowNumber=first+i,row=group.filas[i]
       const values:Array<string|number|null>=[i+1,row?formatFinancialDate(row.fecha):'',row?safe(row.documento):'',row?safe(row.descripcion):'']
-      for(let section=0;section<2;section++) for(let m=0;m<5;m++)values.push(row?(section===0?row.ingresos[m]:row.egresos[m])??null:null)
+      for(let section=0;section<2;section++) for(let m=0;m<5;m++)values.push(row?(section===0?row.ingresos[m]:row.egresos[m])||null:null)
       for(let m=0;m<5;m++) values.push(null)
       values.forEach((v,colIndex)=>{
         const col=colIndex+1,cell=sh.getRow(rowNumber).getCell(col)
-        cell.value=v;cell.font={size:8.2};cell.alignment={vertical:'middle',wrapText:col<=4,horizontal:col===1?'center':col>=5?'right':'left'}
+        cell.value=v;cell.font={size:8.2,bold:col>=15};cell.alignment={vertical:'middle',wrapText:col<=4,horizontal:col===1?'center':col>=5?'right':'left'}
         cell.border={top:{style:'hair'},bottom:{style:'hair'},left:{style:'hair'},right:{style:'hair'}}
         if(col>=5)cell.numFmt=fm
       })
@@ -311,7 +310,7 @@ export function makeMedicalLedgerWorkbook(month:string, account:StatementAccount
       }
       const description=row?.descripcion??''
       const lines=description.split(/\r?\n/).reduce((n,s)=>n+Math.max(1,Math.ceil(s.length/52)),0)
-      sh.getRow(rowNumber).height=row?Math.max(17,lines*13):14
+      sh.getRow(rowNumber).height=row?Math.max(13,lines*11):12
     }
     const total=first+count
     sh.mergeCells(total,1,total,4);sh.getRow(total).getCell(1).value='TOTALES'
@@ -332,49 +331,149 @@ export function makeMedicalLedgerWorkbook(month:string, account:StatementAccount
     sh.getRow(total).height=21
     const sum=total+2
     for(const [offset,label,val] of [[0,'INGRESOS',group.disponible],[1,'EGRESOS',group.egresos],[2,'SALDO DEL MES',group.saldoFinal]] as Array<[number,string,number]>) {
-      sh.mergeCells(sum+offset,12,sum+offset,15);sh.getRow(sum+offset).getCell(12).value=label
-      sh.getRow(sum+offset).getCell(12).font={bold:true,size:8.5}
-      sh.getRow(sum+offset).getCell(16).value=val
-      sh.getRow(sum+offset).getCell(16).numFmt=fm
+      sh.getRow(sum+offset).getCell(4).value=label
+      sh.getRow(sum+offset).getCell(4).font={bold:true,size:8.5};sh.getRow(sum+offset).getCell(4).alignment={horizontal:'right'}
+      sh.mergeCells(sum+offset,5,sum+offset,6)
+      sh.getRow(sum+offset).getCell(5).value={formula:offset===0?`SUM(O10:S10)+SUM(E${total}:I${total})`:offset===1?`SUM(J${total}:N${total})`:`E${sum}-E${sum+1}`,result:val}
+      sh.getRow(sum+offset).getCell(5).numFmt=fm;sh.getRow(sum+offset).getCell(5).alignment={horizontal:'right'}
     }
     const signatures=sum+6
     sh.mergeCells(signatures,3,signatures,8);sh.getRow(signatures).getCell(3).value='____________________________________'
     sh.mergeCells(signatures,12,signatures,17);sh.getRow(signatures).getCell(12).value='____________________________________'
+    for(const r of [signatures+1,signatures+2]){sh.mergeCells(r,3,r,8);sh.mergeCells(r,12,r,17)}
     sh.getRow(signatures+1).getCell(3).value='F. ADMINISTRADOR';sh.getRow(signatures+1).getCell(12).value='F. CONTADOR'
-    sh.getRow(signatures+2).getCell(3).value='NOMBRE: __________________________';sh.getRow(signatures+2).getCell(12).value='NOMBRE: __________________________'
-    sh.getRow(signatures+4).getCell(3).value='FECHA REVISIÓN: __________________________'
+    sh.getRow(signatures+2).getCell(3).value=`NOMBRE: ${account.administrador||'__________________________'}`;sh.getRow(signatures+2).getCell(12).value=`NOMBRE: ${account.contador||'__________________________'}`
+    sh.mergeCells(signatures+4,3,signatures+4,8);sh.getRow(signatures+4).getCell(3).value=`FECHA REVISIÓN: ${account.fechaRevision?formatFinancialDate(account.fechaRevision):'__________________________'}`
     for(const r of [signatures,signatures+1,signatures+2,signatures+4])sh.getRow(r).height=18
     sh.pageSetup.printArea=`A1:S${signatures+4}`
     sh.pageSetup.printTitlesRow='1:13'
-    sh.headerFooter.oddFooter='Control de cuenta médica · Página &P de &N'
-    sh.views=[{state:'frozen',ySplit:13,xSplit:4}]
+    sh.views=[{state:'normal',showGridLines:false}]
   }
   return book
 }
 
-export function makeLedgerWorkbook(kind:'bancos'|'caja-chica'|'fondos-medicos',month:string,account:StatementAccount,opening:string,records:StatementMovement[],subaccounts:StatementSubaccount[]=[]){
-  const book=new ExcelJS.Workbook();book.creator='ViviendasLeón · Control financiero'
-  const result=ledgerStatement(opening,records)
-  if(kind==='bancos') {
-    return makeBankLedgerWorkbook(month,account,opening,records)
-  } else if (kind==='caja-chica') {
-    const sheet=book.addWorksheet('Liquidación caja chica')
-    const h=header(sheet,'LIQUIDACIÓN DE CAJA CHICA',month,6,[`FONDO: ${account.nombre}`,`SALDO INICIAL: ${financialMoney(result.opening)}`])
-    sheet.addRow(['No.','Fecha','Nombre / descripción','Debe (Q)','Haber (Q)','Saldo (Q)'])
-    result.rows.forEach(r=>sheet.addRow([r.numero,formatFinancialDate(r.fecha),safe(r.descripcion),r.ingreso,r.egreso,r.saldo]))
-    sheet.columns=[{width:7},{width:14},{width:66},{width:19},{width:19},{width:19}]
-    styleTable(sheet,h,6,[4,5,6]);finish(sheet,'TOTALES',h,6,[{col:4,value:result.ingresos},{col:5,value:result.egresos},{col:6,value:result.closing}])
-    const byCategory=new Map<string,{ingresos:number;egresos:number}>()
-    result.rows.forEach(r=>{const k=r.categoria||'Sin categoría', v=byCategory.get(k)||{ingresos:0,egresos:0};v.ingresos+=r.ingreso;v.egresos+=r.egreso;byCategory.set(k,v)})
-    const categories=book.addWorksheet('Cuentas de gasto')
-    const hc=header(categories,'DESGLOSE POR CUENTA',month,3,[`FONDO: ${account.nombre}`])
-    categories.addRow(['Categoría','Debe Q','Haber Q'])
-    Array.from(byCategory).sort().forEach(([n,v])=>categories.addRow([safe(n),v.ingresos,v.egresos]))
-    categories.columns=[{width:58},{width:20},{width:20}];styleTable(categories,hc,3,[2,3])
-  } else {
-    return makeMedicalLedgerWorkbook(month,account,subaccounts,records)
+/** Cuentas analíticas de la liquidación institucional. El código no aparece
+ * en el documento de referencia: se deja en blanco, no se inventa. */
+export const CASH_EXPENSE_GROUPS = [
+  {title:'Gastos Administrativos', accounts:['Internet','Luz y agua','Transporte Administrativo','Equipo de computación']},
+  {title:'Adquisiciones de Mobiliario y Equipo', accounts:['Mobiliario y Equipo']},
+  {title:'Huerto', accounts:['Transporte','Alimentación','Semillas y pilones']},
+  {title:'OTROS', accounts:['Otros gastos']},
+]
+export const cashMonthLabel=(month:string)=>monthLabel(month).replace(' DE ',' ')
+export const cashCategoryName=(group:string,account:string)=>`${group} - ${account}`
+export const CASH_EXPENSE_CATEGORIES=CASH_EXPENSE_GROUPS.flatMap(g=>g.accounts.map(a=>cashCategoryName(g.title,a)))
+export type CashAccountLine={group:string;label:string;key:string;debe:number;haber:number;kind:'expense'|'balance'|'fund'}
+export function cashExpenseKey(row:StatementRow):string {
+  if(row.trasladoId) return 'Traslados enviados'
+  return row.categoria || 'Sin categoría registrada'
+}
+export function cashDescription(row:StatementRow):string {
+  let category=row.categoria??''
+  const description=row.descripcion.trim(),lower=description.toLocaleLowerCase('es')
+  if(category && lower.startsWith(category.toLocaleLowerCase('es')))category=''
+  else if(CASH_EXPENSE_CATEGORIES.includes(category)){
+    const [group,account]=category.split(' - ')
+    if(lower.startsWith(account.toLocaleLowerCase('es')))category=group
   }
+  return [category,row.beneficiario,description,row.referencia?`Doc. ${row.referencia}`:null].filter(Boolean).join(' - ')
+}
+export function cashStatement(opening:string,records:StatementMovement[]){
+  const result=ledgerStatement(opening,records)
+  const expenses=new Map<string,number>()
+  for(const r of result.rows.filter(r=>r.tipo==='EGRESO')){
+    const key=cashExpenseKey(r)
+    expenses.set(key,(expenses.get(key)??0)+cents(r.egreso))
+  }
+  const lines:CashAccountLine[]=[]
+  for(const g of CASH_EXPENSE_GROUPS){
+    for(const a of g.accounts){
+      const key=cashCategoryName(g.title,a)
+      if(g.title==='OTROS'&&!expenses.has(key))continue
+      lines.push({group:g.title,label:a,key,debe:amount(expenses.get(key)??0),haber:0,kind:'expense'})
+      expenses.delete(key)
+    }
+  }
+  // Nunca se adivina la subcuenta de un registro anterior a la nueva clasificación.
+  for(const [key,value] of [...expenses].sort(([a],[b])=>a.localeCompare(b,'es'))){
+    lines.push({group:'OTROS',label:key==='Traslados enviados'?key:`${key} (sin desglose)`,key,debe:amount(value),haber:0,kind:'expense'})
+  }
+  const available=amount(cents(result.opening)+cents(result.ingresos))
+  lines.push({group:'OTROS',label:'Efectivo acumulado',key:'',debe:result.closing,haber:0,kind:'balance'})
+  lines.push({group:'OTROS',label:'Caja chica',key:'',debe:0,haber:available,kind:'fund'})
+  return {...result,available,lines}
+}
+
+export function makeCashLedgerWorkbook(month:string,account:StatementAccount,opening:string,records:StatementMovement[]){
+  const book=new ExcelJS.Workbook();book.creator='ViviendasLeón · Control financiero'
+  book.calcProperties.fullCalcOnLoad=true
+  const sh=book.addWorksheet('LIQUIDACIÓN CAJA CHICA',{
+    views:[{state:'normal',showGridLines:false}],
+    pageSetup:{paperSize:1 as ExcelJS.PaperSize,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,
+      margins:{left:0.14,right:0.14,top:0.18,bottom:0.18,header:0.08,footer:0.08}},
+  })
+  const data=cashStatement(opening,records)
+  const expenseIds=new Map(data.lines.filter(l=>l.kind==='expense').map((l,i)=>[l.key,i+1]))
+  const fm='"Q "#,##0.00;"-Q "#,##0.00;"Q "-'
+  ;[5,15,59,17,17,17,40].forEach((w,i)=>{sh.getColumn(i+1).width=w})
+  sh.getColumn(7).hidden=true // Clave analítica para SUMIF; fuera del área de impresión.
+  const logo=book.addImage({filename:fileURLToPath(new URL('../../../assets/bank-ledger-logo.jpg',import.meta.url)),extension:'jpeg'})
+  sh.addImage(logo,{tl:{col:0.3,row:0.35},ext:{width:230,height:46}})
+  const put=(r:number,c:number,value:ExcelJS.CellValue,bold=false,align:ExcelJS.Alignment['horizontal']='left')=>{
+    const cell=sh.getCell(r,c);cell.value=value;cell.font={name:'Arial',size:10,bold,color:{argb:'FF000000'}}
+    cell.alignment={vertical:'middle',horizontal:align,wrapText:true};return cell
+  }
+  const border:Partial<ExcelJS.Borders>={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}}
+  const gray:ExcelJS.Fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFB7B7B7'}}
+  sh.mergeCells('C3:F3');put(3,3,'LIQUIDACIÓN DE CAJA CHICA',true,'center');sh.getRow(3).height=19
+  sh.mergeCells('A5:B5');put(5,1,'PERIODO:',true);put(5,3,cashMonthLabel(month),true)
+  sh.mergeCells('A6:B6');put(6,1,'SALDO INICIAL',true);put(6,3,data.opening,true).numFmt=fm
+  // Identifica el fondo real cuando hay varias cajas; no reemplaza al período.
+  sh.mergeCells('A7:B7');put(7,1,'FONDO:',true);put(7,3,safe(account.nombre))
+  const headerRow=9,first=10,count=Math.max(15,data.rows.length),end=first+count-1,total=end+1
+  ;['NO','FECHA','NOMBRE /DESCRIPCIÓN','DEBE','HABER','SALDO'].forEach((v,i)=>{const c=put(headerRow,i+1,v,true,'center');c.fill=gray;c.border=border})
+  sh.getRow(headerRow).height=23
+  sh.getCell(headerRow,7).value='Cuenta analítica'
+  let long=false
+  for(let i=0;i<count;i++){
+    const row=first+i,r=data.rows[i],description=r?cashDescription(r):''
+    const values:ExcelJS.CellValue[]=[i+1,r?new Date(`${r.fecha}T00:00:00Z`):null,safe(description),r?.ingreso||null,r?.egreso||null,
+      {formula:`ROUND(${i===0?'C6':`F${row-1}`}+D${row}-E${row},2)`,result:r?.saldo??data.closing}]
+    values.forEach((v,j)=>{const c=put(row,j+1,v,false,j===0||j===1?'center':j>=3?'right':'left');c.border=border;if(j===1)c.numFmt='dd/mm/yyyy';if(j>=3)c.numFmt=fm})
+    if(r?.tipo==='EGRESO')sh.getCell(row,7).value=expenseIds.get(cashExpenseKey(r))!
+    const lines=description.split(/\r?\n/).reduce((n,l)=>n+Math.max(1,Math.ceil([...l].reduce((w,c)=>w+(/[MW@%]/.test(c)?1.65:1),0)/49)),0)
+    sh.getRow(row).height=Math.max(14,lines*12+2);if(lines>2)long=true
+  }
+  put(total,3,'TOTAL',true,'center').fill=gray
+  for(const [col,formula,result] of [[4,`SUM(D${first}:D${end})`,data.ingresos],[5,`SUM(E${first}:E${end})`,data.egresos],[6,`F${end}`,data.closing]] as Array<[number,string,number]>){const c=put(total,col,{formula,result},true,'right');c.numFmt=fm;c.fill=gray}
+  sh.getRow(total).height=17
+  const summary=total+3
+  sh.mergeCells(summary,1,summary,2);put(summary,1,'CODIGO',true,'center');put(summary,3,'CUENTA',true,'center');put(summary,4,'DEBE',true,'center');put(summary,5,'HABER',true,'center')
+  let row=summary+1,group=''
+  for(const line of data.lines){
+    if(group!==line.group){group=line.group;put(row++,3,group,true)}
+    put(row,3,safe(line.label))
+    sh.getRow(row).height=Math.max(15,Math.ceil(line.label.length/52)*13+2)
+    if(line.kind==='expense'){
+      // Identificador local numérico: evita colisiones de nombres y comodines.
+      put(row,4,{formula:`SUMIF(G${first}:G${end},${expenseIds.get(line.key)},E${first}:E${end})`,result:line.debe},false,'right').numFmt=fm
+    }else if(line.kind==='balance')put(row,4,{formula:`F${total}`,result:line.debe},false,'right').numFmt=fm
+    else put(row,5,{formula:`ROUND(C6+D${total},2)`,result:line.haber},false,'right').numFmt=fm
+    row++
+  }
+  for(const col of [4,5]){const letter=col===4?'D':'E';const c=put(row,col,{formula:`SUM(${letter}${summary+1}:${letter}${row-1})`,result:data.available},true,'right');c.numFmt=fm;c.border={top:{style:'thin'},bottom:{style:'double'}}}
+  const sign=row+5
+  put(sign,3,'_________________________',false,'center')
+  put(sign,6,'_________________',false,'center');put(sign+1,3,'F. RESPONSABLE',false,'center');put(sign+1,6,'F. REVISOR',false,'center')
+  sh.pageSetup.printArea=`A1:F${sign+1}`
+  if(count===15&&!long&&data.lines.length<=12)sh.pageSetup.fitToHeight=1
   return book
+}
+
+export function makeLedgerWorkbook(kind:'bancos'|'caja-chica'|'fondos-medicos',month:string,account:StatementAccount,opening:string,records:StatementMovement[],subaccounts:StatementSubaccount[]=[]){
+  if(kind==='bancos')return makeBankLedgerWorkbook(month,account,opening,records)
+  if(kind==='caja-chica')return makeCashLedgerWorkbook(month,account,opening,records)
+  return makeMedicalLedgerWorkbook(month,account,subaccounts,records)
 }
 export function makeMonthlyWorkbook(report:StatementReport){
   const book=new ExcelJS.Workbook();book.creator='ViviendasLeón · Control financiero'

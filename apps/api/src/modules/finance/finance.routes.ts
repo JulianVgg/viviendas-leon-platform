@@ -1,13 +1,14 @@
 import { Router, raw } from 'express'
 import { randomUUID } from 'node:crypto'
-import { makeLedgerWorkbook, makeMonthlyWorkbook, type StatementMovement, type StatementSubaccount } from './finance.statements.js'
-import { makeLedgerPdf, makeMonthlyPdf } from './finance.statement-pdf.js'
+import { CASH_EXPENSE_CATEGORIES, makeLedgerWorkbook, type StatementMovement, type StatementSubaccount } from './finance.statements.js'
+import { makeLedgerPdf, makeInstitutionalMonthlyPdf } from './finance.statement-pdf.js'
+import { calculateMonthly, emptyMonthlyDraft, institutionalMonthlyWorkbook, parseMonthlyDraft, type MonthlyDraft } from './finance.monthly.js'
 import { Prisma } from '../../generated/prisma/client.js'
 import { getPrismaClient } from '../../config/prisma.js'
 import { requirePermission, esDireccionGeneral } from '../auth/require-permission.middleware.js'
 import { getAuthenticatedUser } from '../auth/auth.service.js'
 import { requireContador } from './finance.access.js'
-import { FIN_TYPES, isFinType, validAmount, validDay, validMonth, textField, positiveId, externalTotals } from './finance.rules.js'
+import { FIN_TYPES, isFinType, validAmount, validDay, validMonth, textField, positiveId, externalTotals, medicalAllocations } from './finance.rules.js'
 
 export const financeRouter = Router()
 // Primero se verifica el rol real: requirePermission por sí solo permite a Dirección.
@@ -51,8 +52,12 @@ const readSubaccounts = async (accountId: number) => db().$queryRaw<Subaccount[]
       FROM fin_movimiento m WHERE m.subcuenta_id = s.id AND m.anulado_en IS NULL),0))::text AS saldo
   FROM fin_subcuenta s WHERE s.cuenta_id=${accountId} ORDER BY s.nombre, s.id`
 
-financeRouter.get('/categorias', requirePermission('PANTALLA_CONTROL_FINANCIERO'), async (_req, res, next) => {
-  try { res.json({ data: await db().$queryRaw<Category[]>`SELECT id,nombre,grupo FROM fin_categoria WHERE activa = TRUE ORDER BY grupo,nombre` }) }
+financeRouter.get('/categorias', requirePermission('PANTALLA_CONTROL_FINANCIERO'), async (req, res, next) => {
+  try {
+    const rows=await db().$queryRaw<Category[]>`SELECT id,nombre,grupo FROM fin_categoria WHERE activa = TRUE ORDER BY grupo,nombre`
+    const cash=req.query.tipo==='caja-chica'
+    res.json({data:rows.filter(c=>c.grupo==='INGRESOS'||CASH_EXPENSE_CATEGORIES.includes(c.nombre)===cash)})
+  }
   catch (e) { next(e) }
 })
 
@@ -79,7 +84,7 @@ async function readMonthReport(month: string, start: string, end: string) {
       FROM fin_movimiento m JOIN fin_cuenta c ON c.id=m.cuenta_id
       LEFT JOIN fin_categoria cat ON cat.id=m.categoria_id
       WHERE m.anulado_en IS NULL AND m.traslado_id IS NULL AND m.fecha >= ${start}::date AND m.fecha < ${end}::date
-      ORDER BY m.fecha,m.id LIMIT 2000`,
+      ORDER BY m.fecha,m.id`,
   ])
   return { mes: month, preliminar: true, ...externalTotals(categorias), cuentas, categorias, movimientos }
 }
@@ -136,10 +141,38 @@ financeRouter.get('/dashboard', requirePermission('PANTALLA_CONTROL_FINANCIERO')
   } catch (e) { next(e) }
 })
 
+async function readInstitutionalMonth(period: NonNullable<ReturnType<typeof parsePeriod>>) {
+  const report=await readMonthReport(period.month,period.start,period.end)
+  const saved=await db().$queryRaw<Array<{datos:MonthlyDraft}>>`SELECT datos FROM fin_informe_mensual WHERE mes=${period.month}`
+  const draft=saved[0]?.datos??emptyMonthlyDraft()
+  // Anulaciones posteriores dejan de alimentar el borrador. No se reasignan solas.
+  const active=new Set(report.movimientos.map(m=>String(m.id)))
+  const stale=Object.keys(draft.asignaciones).filter(id=>!active.has(id))
+  for(const id of stale)delete draft.asignaciones[id]
+  const institutional=calculateMonthly(period.month,draft,report.movimientos)
+  if(stale.length)institutional.advertencias.push('Se anularon o retiraron movimientos vinculados; revisa y guarda el borrador nuevamente.')
+  return {...report,draft,institutional,guardado:Boolean(saved.length)}
+}
+financeRouter.put('/informe-mensual',requirePermission('PANTALLA_FINANZAS_INFORME'),requirePermission('FINANZAS_WRITE'),async(req,res,next)=>{
+  const period=parsePeriod(req.query.mes)
+  if(!period){error(res,'Mes no válido.');return}
+  try{
+    const report=await readMonthReport(period.month,period.start,period.end)
+    const draft=parseMonthlyDraft(req.body,report.movimientos)
+    if(!draft){error(res,'Revisa los importes, las partidas y los movimientos vinculados.');return}
+    await db().$transaction(async tx=>{
+      const actor=req.session.userId!
+      const rows=await tx.$queryRaw<Array<{id:number}>>`INSERT INTO fin_informe_mensual(mes,datos,actualizado_por_id) VALUES(${period.month},${JSON.stringify(draft)}::jsonb,${actor}) ON CONFLICT(mes) DO UPDATE SET datos=EXCLUDED.datos,actualizado_por_id=EXCLUDED.actualizado_por_id,actualizado_en=NOW() RETURNING id`
+      await auditInsert(tx,actor,'fin_informe_mensual',rows[0].id,'ACTUALIZAR')
+    })
+    res.json({data:await readInstitutionalMonth(period)})
+  }catch(e){next(e)}
+})
+
 financeRouter.get('/informe-mensual', requirePermission('PANTALLA_FINANZAS_INFORME'), async (req, res, next) => {
   const period = parsePeriod(req.query.mes)
   if (!period) { error(res, 'Mes no válido.'); return }
-  try { res.setHeader('Cache-Control', 'no-store, private'); res.json({ data: await readMonthReport(period.month, period.start, period.end) }) }
+  try { res.setHeader('Cache-Control', 'no-store, private'); res.json({ data: await readInstitutionalMonth(period) }) }
   catch (e) { next(e) }
 })
 
@@ -147,8 +180,9 @@ async function exportMonthly(req: import('express').Request, res: import('expres
   const period = parsePeriod(req.query.mes)
   if (!period) {error(res, 'Mes no válido.'); return}
   try {
-    const report = await readMonthReport(period.month, period.start, period.end)
-    const bytes = format === 'pdf' ? makeMonthlyPdf(report) : Buffer.from(await makeMonthlyWorkbook(report).xlsx.writeBuffer())
+    const report = await readInstitutionalMonth(period)
+    if(!report.guardado||report.institutional.advertencias.length){error(res,'Guarda y completa el informe mensual antes de descargarlo.');return}
+    const bytes = format === 'pdf' ? makeInstitutionalMonthlyPdf(report.institutional) : Buffer.from(await institutionalMonthlyWorkbook(report.institutional).xlsx.writeBuffer())
     sendFinancialFile(res, bytes, `Informe_Financiero_${period.month}.${format}`, format)
   } catch(e) { next(e) }
 }
@@ -169,7 +203,8 @@ financeRouter.post('/transferencias', requirePermission('FINANZAS_WRITE'), async
   const toSub = req.body?.subcuentaDestinoId == null ? null : positiveId(req.body.subcuentaDestinoId)
   const amount = req.body?.importe
   const date = req.body?.fecha
-  if (!from || !to || from === to || !validAmount(amount) || !validDay(date) || (req.body?.subcuentaOrigenId != null && !fromSub) || (req.body?.subcuentaDestinoId != null && !toSub)) { error(res,'Revisa los datos de la transferencia.'); return }
+  const reference=textField(req.body?.referencia,80)
+  if (reference===null || !from || !to || from === to || !validAmount(amount) || !validDay(date) || (req.body?.subcuentaOrigenId != null && !fromSub) || (req.body?.subcuentaDestinoId != null && !toSub)) { error(res,'Revisa los datos de la transferencia.'); return }
   try {
     const actor = req.session.userId!
     const result = await db().$transaction(async tx => {
@@ -182,15 +217,17 @@ financeRouter.post('/transferencias', requirePermission('FINANZAS_WRITE'), async
         const sub = await tx.$queryRaw<Array<{ id:number; cuentaId:number }>>`SELECT id,cuenta_id AS "cuentaId" FROM fin_subcuenta WHERE activa=TRUE AND id IN (${fromSub ?? -1},${toSub ?? -1})`
         if ((fromSub && !sub.some(s=>s.id===fromSub && s.cuentaId===from)) || (toSub && !sub.some(s=>s.id===toSub && s.cuentaId===to))) throw Error('SUBCUENTA_INVALIDA')
       }
+      if((fromSub||toSub)&&!reference)throw Error('REFERENCIA_REQUERIDA')
       const group = randomUUID()
-      const left = await tx.$queryRaw<Array<{id:number}>>`INSERT INTO fin_movimiento(cuenta_id,subcuenta_id,fecha,tipo,importe,descripcion,traslado_id,creado_por_id) VALUES(${from},${fromSub},${date}::date,'EGRESO',${String(amount)}::numeric,'Transferencia interna',${group}::uuid,${actor}) RETURNING id`
-      const right = await tx.$queryRaw<Array<{id:number}>>`INSERT INTO fin_movimiento(cuenta_id,subcuenta_id,fecha,tipo,importe,descripcion,traslado_id,creado_por_id) VALUES(${to},${toSub},${date}::date,'INGRESO',${String(amount)}::numeric,'Transferencia interna',${group}::uuid,${actor}) RETURNING id`
+      const left = await tx.$queryRaw<Array<{id:number}>>`INSERT INTO fin_movimiento(cuenta_id,subcuenta_id,fecha,tipo,importe,descripcion,referencia,traslado_id,creado_por_id) VALUES(${from},${fromSub},${date}::date,'EGRESO',${String(amount)}::numeric,'Transferencia interna',${fromSub?reference:null},${group}::uuid,${actor}) RETURNING id`
+      const right = await tx.$queryRaw<Array<{id:number}>>`INSERT INTO fin_movimiento(cuenta_id,subcuenta_id,fecha,tipo,importe,descripcion,referencia,traslado_id,creado_por_id) VALUES(${to},${toSub},${date}::date,'INGRESO',${String(amount)}::numeric,'Transferencia interna',${toSub?reference:null},${group}::uuid,${actor}) RETURNING id`
       await auditInsert(tx,actor,'fin_movimiento',left[0].id,'CREAR')
       await auditInsert(tx,actor,'fin_movimiento',right[0].id,'CREAR')
       return { origenId: left[0].id, destinoId: right[0].id }
     })
     res.status(201).json({ data: result })
   } catch (e) {
+    if(e instanceof Error&&e.message==='REFERENCIA_REQUERIDA'){error(res,'Indica el documento de la transferencia médica.');return}
     if (e instanceof Error && ['CUENTA_INVALIDA','SUBCUENTA_REQUERIDA','SUBCUENTA_INVALIDA','NO_PERMITIDO'].includes(e.message)) { error(res,'No se puede registrar esta transferencia.',403); return }
     next(e)
   }
@@ -218,7 +255,7 @@ financeRouter.post('/:tipo/cuentas', requirePermission('FINANZAS_WRITE'), async 
   const tipo = FIN_TYPES[req.params.tipo as keyof typeof FIN_TYPES].code
   const name=textField(req.body?.nombre,100,true); const ref=textField(req.body?.referencia,40)
   const value=req.body?.saldoInicial ?? '0'; const opened=req.body?.fechaApertura
-  if (name===null || ref===null || !validAmount(value,true) || !validDay(opened) || (tipo==='FONDO_MEDICO' && Number(value)!==0)) { error(res,'Revisa el nombre, la fecha y el saldo inicial.'); return }
+  if (name===null || ref===null || (tipo==='FONDO_MEDICO' && !ref) || !validAmount(value,true) || !validDay(opened) || (tipo==='FONDO_MEDICO' && Number(value)!==0)) { error(res,'Revisa el nombre, la fecha y el saldo inicial.'); return }
   try {
     const created=await db().$transaction(async tx=>{
       const rows=await tx.$queryRaw<Array<{id:number}>>`
@@ -294,22 +331,28 @@ financeRouter.post('/:tipo/cuentas/:id/movimientos',requirePermission('FINANZAS_
   const beneficiary=textField(req.body?.beneficiario,120,tipoCuenta==='BANCO')
   const catId=req.body?.categoriaId == null ? null : positiveId(req.body.categoriaId)
   const subId=req.body?.subcuentaId == null ? null : positiveId(req.body.subcuentaId)
-  if(!id || !['INGRESO','EGRESO'].includes(tipo) || !validAmount(amount) || !validDay(date) || !description || reference===null || (tipoCuenta==='FONDO_MEDICO' && !reference) || beneficiary===null || (tipoCuenta==='BANCO' && !beneficiary) || !catId || (tipoCuenta==='FONDO_MEDICO' && !subId) || (tipoCuenta!=='FONDO_MEDICO' && subId)) {error(res,'Revisa los datos del movimiento.');return}
+  const allocations=tipoCuenta==='FONDO_MEDICO'?medicalAllocations(req.body?.distribucion,subId,amount,tipo):null
+  if(!id || !['INGRESO','EGRESO'].includes(tipo) || (tipoCuenta==='FONDO_MEDICO'?!allocations:!validAmount(amount)) || !validDay(date) || !description || reference===null || (tipoCuenta==='FONDO_MEDICO' && !reference) || beneficiary===null || (tipoCuenta==='BANCO' && !beneficiary) || !catId || (tipoCuenta!=='FONDO_MEDICO' && (subId || req.body?.distribucion!==undefined))) {error(res,'Revisa los datos del movimiento.');return}
   try {
     const created=await db().$transaction(async tx=>{
       const accounts=await tx.$queryRaw<Array<{id:number;activo:boolean;fechaApertura:string}>>`SELECT id,activo,fecha_apertura::text AS "fechaApertura" FROM fin_cuenta WHERE id=${id} AND tipo=${tipoCuenta} FOR UPDATE`
       if(!accounts[0]?.activo || date<accounts[0].fechaApertura) throw Error('CUENTA_INVALIDA')
-      const cats=await tx.$queryRaw<Array<{id:number}>>`SELECT id FROM fin_categoria WHERE id=${catId} AND grupo=${tipo==='INGRESO'?'INGRESOS':'GASTOS'} AND activa=TRUE`
-      if(!cats.length) throw Error('CATEGORIA_INVALIDA')
-      if(subId) {
-        const subs=await tx.$queryRaw<Array<{id:number}>>`SELECT id FROM fin_subcuenta WHERE id=${subId} AND cuenta_id=${id} AND activa=TRUE`
-        if(!subs.length) throw Error('SUBCUENTA_INVALIDA')
+      const cats=await tx.$queryRaw<Array<{id:number;nombre:string}>>`SELECT id,nombre FROM fin_categoria WHERE id=${catId} AND grupo=${tipo==='INGRESO'?'INGRESOS':'GASTOS'} AND activa=TRUE`
+      if(!cats.length || (tipo==='EGRESO' && CASH_EXPENSE_CATEGORIES.includes(cats[0].nombre)!==(tipoCuenta==='CAJA_CHICA'))) throw Error('CATEGORIA_INVALIDA')
+      const entries=allocations??[{subcuentaId:subId,importe:String(amount)}]
+      const ids:number[]=[]
+      for(const entry of entries){
+        if(entry.subcuentaId){
+          const subs=await tx.$queryRaw<Array<{id:number}>>`SELECT id FROM fin_subcuenta WHERE id=${entry.subcuentaId} AND cuenta_id=${id} AND activa=TRUE`
+          if(!subs.length) throw Error('SUBCUENTA_INVALIDA')
+        }
+        const row=await tx.$queryRaw<Array<{id:number}>>`
+          INSERT INTO fin_movimiento(cuenta_id,subcuenta_id,categoria_id,fecha,tipo,importe,descripcion,referencia,beneficiario,creado_por_id)
+          VALUES (${id},${entry.subcuentaId},${catId},${date}::date,${tipo},${entry.importe}::numeric,${description},${reference||null},${beneficiary||null},${req.session.userId!}) RETURNING id`
+        await auditInsert(tx,req.session.userId!,'fin_movimiento',row[0].id,'CREAR')
+        ids.push(row[0].id)
       }
-      const row=await tx.$queryRaw<Array<{id:number}>>`
-        INSERT INTO fin_movimiento(cuenta_id,subcuenta_id,categoria_id,fecha,tipo,importe,descripcion,referencia,beneficiario,creado_por_id)
-        VALUES (${id},${subId},${catId},${date}::date,${tipo},${String(amount)}::numeric,${description},${reference||null},${beneficiary||null},${req.session.userId!}) RETURNING id`
-      await auditInsert(tx,req.session.userId!,'fin_movimiento',row[0].id,'CREAR')
-      return row[0]
+      return allocations?{id:ids[0],ids}:{id:ids[0]}
     })
     res.status(201).json({ data:created })
   }catch(e){if(e instanceof Error&&e.message.endsWith('_INVALIDA')){error(res,'Cuenta, categoría o subcuenta inválida.');return}next(e)}
@@ -385,6 +428,7 @@ async function exportLedger(req: import('express').Request, res: import('express
   try {
     const cuenta = await readAccount(id,tipo)
     if (!cuenta) {error(res,'Cuenta no encontrada.',404); return}
+    if (tipo==='CAJA_CHICA' && cuenta.fechaApertura>=period.end) {error(res,'El período es anterior a la apertura del fondo.',409);return}
     const [{rowsCount}] = await db().$queryRaw<Array<{rowsCount:number}>>`
       SELECT COUNT(*)::int AS "rowsCount" FROM fin_movimiento WHERE cuenta_id=${id} AND fecha >= ${period.start}::date AND fecha < ${period.end}::date`
     if (rowsCount > 5000) {error(res,'Este mes supera el máximo de exportación. Divide el período o solicita una exportación ampliada.',413); return}
@@ -417,12 +461,23 @@ async function exportLedger(req: import('express').Request, res: import('express
         error(res,'Hay movimientos médicos sin subcuenta válida. Revisa los registros antes de exportar.',409);return
       }
     }
+    let statementAccount:import('./finance.statements.js').StatementAccount=cuenta
+    if(tipo==='FONDO_MEDICO'){
+      const administrador=textField(req.body?.administrador,100), contador=textField(req.body?.contador,100)
+      const referencia=textField(req.body?.numeroCuenta,40), fechaRevision=textField(req.body?.fechaRevision,10)
+      if(administrador===null||contador===null||referencia===null||fechaRevision===null||(fechaRevision&&!validDay(fechaRevision))){error(res,'Revisa los datos del encabezado y las firmas.');return}
+      if(!referencia&&!cuenta.referencia){error(res,'Indica el número de cuenta bancaria antes de exportar.',409);return}
+      statementAccount={...cuenta,referencia:referencia||cuenta.referencia,administrador,contador,fechaRevision}
+    }
     const kind = tipoRuta as 'bancos'|'caja-chica'|'fondos-medicos'
-    const bytes = format==='pdf' ? makeLedgerPdf(kind,period.month,cuenta,previous.saldo,rows,subaccounts)
-      : Buffer.from(await makeLedgerWorkbook(kind,period.month,cuenta,previous.saldo,rows,subaccounts).xlsx.writeBuffer())
+    const bytes = format==='pdf' ? makeLedgerPdf(kind,period.month,statementAccount,previous.saldo,rows,subaccounts)
+      : Buffer.from(await makeLedgerWorkbook(kind,period.month,statementAccount,previous.saldo,rows,subaccounts).xlsx.writeBuffer())
     const filename = {bancos:'Libro_Auxiliar_Bancos','caja-chica':'Liquidacion_Caja_Chica','fondos-medicos':'Control_Cuenta_Medica'}[kind]
     sendFinancialFile(res,bytes,`${filename}_${period.month}.${format}`,format)
   } catch(e) {next(e)}
 }
 financeRouter.get('/:tipo/cuentas/:id/export.xlsx', (req,res,next)=>void exportLedger(req,res,next,'xlsx'))
 financeRouter.get('/:tipo/cuentas/:id/export.pdf', (req,res,next)=>void exportLedger(req,res,next,'pdf'))
+// Los nombres y el número completo no viajan en la URL.
+financeRouter.post('/:tipo/cuentas/:id/export.xlsx', (req,res,next)=>{if(req.params.tipo!=='fondos-medicos'){error(res,'Formato no disponible.',404);return}void exportLedger(req,res,next,'xlsx')})
+financeRouter.post('/:tipo/cuentas/:id/export.pdf', (req,res,next)=>{if(req.params.tipo!=='fondos-medicos'){error(res,'Formato no disponible.',404);return}void exportLedger(req,res,next,'pdf')})

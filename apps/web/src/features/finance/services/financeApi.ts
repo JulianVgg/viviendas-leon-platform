@@ -15,7 +15,7 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
 export const getAccounts = (tipo: FinanceType, signal?: AbortSignal) => request<Account[]>(`/${tipo}/cuentas`, {signal})
 export const getAccount = (tipo: FinanceType, id: number) => request<Account & {subcuentas: Subaccount[]}>(`/${tipo}/cuentas/${id}`)
 export const getLedger = (tipo: FinanceType, id: number, mes: string, page = 1, signal?: AbortSignal) => request<Ledger>(`/${tipo}/cuentas/${id}/movimientos?mes=${mes}&pagina=${page}`, {signal})
-export const getCategories = () => request<Category[]>('/categorias')
+export const getCategories = (tipo: FinanceType, signal?: AbortSignal) => request<Category[]>(`/categorias?tipo=${tipo}`, {signal})
 export const createAccount = (tipo: FinanceType, body: object) => request<{id:number}>(`/${tipo}/cuentas`, {method:'POST',body:JSON.stringify(body)})
 export const createSubaccount = (id: number, body: object) => request<{id:number}>(`/fondos-medicos/cuentas/${id}/subcuentas`, {method:'POST',body:JSON.stringify(body)})
 export const createMovement = (tipo: FinanceType, id: number, body: object) => request<{id:number}>(`/${tipo}/cuentas/${id}/movimientos`, {method:'POST',body:JSON.stringify(body)})
@@ -26,8 +26,8 @@ export async function uploadProof(tipo: FinanceType, id: number, file: File) {
   const json = await response.json().catch(() => null)
   if(!response.ok) throw Error(json?.error?.message || 'No se pudo adjuntar el comprobante.')
 }
-export async function download(path: string, filename: string) {
-  const response = await fetch(`${ROOT}${path}`, { credentials:'same-origin',cache:'no-store' })
+export async function download(path: string, filename: string, body?:object) {
+  const response = await fetch(`${ROOT}${path}`, { credentials:'same-origin',cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}) })
   if (!response.ok) {
     const json = await response.json().catch(() => null)
     throw Error(json?.error?.message || 'No se pudo descargar el archivo.')

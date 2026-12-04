@@ -922,6 +922,7 @@ model Usuario {
   finMovimientosCreados FinMovimiento[] @relation("FinMovimientoCreador")
   finMovimientosAnulados FinMovimiento[] @relation("FinMovimientoAnulador")
   finComprobantesCreados FinComprobante[] @relation("FinComprobanteCreador")
+  finInformesMensuales FinInformeMensual[]
   tiposCambioRegistrados TipoCambio[]
   tasasInstitucionales ConfiguracionTipoCambio[]
   informesRevisados ReporteSemestralRevision[] @relation("RevisionReportesUsuario")
@@ -1323,6 +1324,16 @@ model FinComprobante {
   movimiento FinMovimiento @relation(fields: [movimientoId], references: [id], onDelete: Restrict)
   creadoPor Usuario @relation("FinComprobanteCreador", fields: [creadoPorId], references: [id])
   @@map("fin_comprobante")
+}
+
+model FinInformeMensual {
+  id Int @id @default(autoincrement())
+  mes String @unique @db.VarChar(7)
+  datos Json
+  actualizadoEn DateTime @default(now()) @map("actualizado_en") @db.Timestamptz(6)
+  actualizadoPorId Int @map("actualizado_por_id")
+  actualizadoPor Usuario @relation(fields: [actualizadoPorId], references: [id], onDelete: Restrict)
+  @@map("fin_informe_mensual")
 }
 
 model ConversacionIa {
