@@ -22,7 +22,7 @@ import type { Garden } from '@/features/agriculture/services/gardens'
 import FamilyVisitCoveragePanel from '@/features/visits/components/FamilyVisitCoveragePanel'
 import { buildFamilyVisitCoverage } from '@/features/visits/services/familyVisitCoverage'
 import { getCoverageGardens } from '@/features/visits/services/visitCoverageData'
-import { registroIniciado, totalProduccion, validarProduccion, movimientoProduccion } from '@/features/visits/services/visitConfirmedProduction'
+import { registroIniciado, totalProduccion, validarProduccion, movimientoProduccion, usaPesoPorPlanta } from '@/features/visits/services/visitConfirmedProduction'
 import { validarMovimientoParaVisita } from '@/features/visits/services/visitEconomics'
 import { listProductionUnits, type ProductionUnit } from '@/features/agriculture/services/productionService'
 import { listSaleCurrencies, type SaleCurrency } from '@/features/agriculture/services/salesService'
@@ -40,7 +40,7 @@ type Finding = { id: string; type: 'plaga' | 'enfermedad'; name: string; damage:
 type CropEntry = {
   id: string; cicloCultivoId: number | null; name: string; stage: string; quality: string
   findings: Finding[]; plantasVendidas: string; perPlantUnits: string; perPlantKg: string
-  priceQ: string; priceBasis: 'unidad' | 'kg'
+  priceQ: string; priceBasis: 'unidad' | 'kg' | 'manojo'; cantidadTotal?: string
   observacionesCultivo: string
   aplicaciones: number[]
   // Conserva los valores económicos originales de una captura fallida hasta que el técnico elija editarlos.
@@ -59,7 +59,7 @@ const input = `${formControlClassName} w-full`
 const area = `${formControlClassName} h-auto min-h-24 resize-y`
 const card = 'rounded-2xl border border-slate-200 bg-white p-4 shadow-theme-xs dark:border-slate-800 dark:bg-slate-900 md:p-6'
 const todayLocal = todayInGuatemala
-const newCrop = (): CropEntry => ({ id: crypto.randomUUID(), cicloCultivoId: null, name: '', stage: '', quality: '', findings: [], plantasVendidas: '', perPlantUnits: '', perPlantKg: '', priceQ: '', priceBasis: 'unidad', observacionesCultivo: '', aplicaciones: [] })
+const newCrop = (): CropEntry => ({ id: crypto.randomUUID(), cicloCultivoId: null, name: '', stage: '', quality: '', findings: [], plantasVendidas: '', perPlantUnits: '', perPlantKg: '', cantidadTotal: '', priceQ: '', priceBasis: 'kg', observacionesCultivo: '', aplicaciones: [] })
 const newCommitment = (): Commitment => ({ id: crypto.randomUUID(), text: '', due: '', nextVisit: true, category: 'Familia' })
 const currencyTotal = (entry: CropEntry) => {
   const total = totalProduccion(entry)
@@ -195,7 +195,7 @@ export default function VisitRegisterPage() {
         ...newCrop(), cicloCultivoId: c.cicloCultivoId ?? null, name: c.name, stage: c.stage,
         quality: c.quality, observacionesCultivo: c.observacionesCultivo ?? '',
         findings: c.findings.map(f => ({ ...f, id: crypto.randomUUID() })),
-        aplicaciones: c.aplicaciones ?? [], originalMovement: c.movimientoReal, originalCrop: c,
+        aplicaciones: c.aplicaciones ?? [], priceBasis: c.movimientoReal ? c.priceBasis : 'kg', originalMovement: c.movimientoReal, originalCrop: c,
       })))
       setStep(1)
       setRecoveryError('')
@@ -394,7 +394,8 @@ export default function VisitRegisterPage() {
     setTurno(draft.turno)
     setWeather(draft.weather)
     setScheduledVisitId(draft.scheduledVisitId)
-    setCrops(draft.crops)
+    // Los borradores antiguos mantienen su cálculo original hasta cambiar la unidad.
+    setCrops(draft.crops.map(c => c.cantidadTotal === undefined && !c.originalMovement && !registroIniciado(c) ? { ...c, cantidadTotal: '', priceBasis: 'kg' } : c))
     setCommitments(draft.commitments)
     setObservations(draft.observations)
     setReviewStates(draft.reviewStates)
@@ -530,14 +531,15 @@ export default function VisitRegisterPage() {
     }
     const unitId = salesUnits.find(unit => unit.codigo.toUpperCase() === 'UNIDAD' && unit.activo !== false)?.id ?? 0
     const kgId = salesUnits.find(unit => unit.codigo.toUpperCase() === 'KG' && unit.activo !== false)?.id ?? 0
+    const manojoId = salesUnits.find(unit => unit.codigo.toUpperCase() === 'MANOJO' && unit.activo !== false)?.id ?? 0
     const monedaId = salesCurrencies.find(currency => currency.codigo.toUpperCase() === 'GTQ')?.id ?? 0
-    if (cropsState.some(c => !c.originalMovement && registroIniciado(c)) && (!monedaId || !unitId || !kgId)) {
+    if (cropsState.some(c => !c.originalMovement && registroIniciado(c)) && !monedaId) {
       setError('No se pudieron consultar las unidades o la moneda. Revisa la conexión.'); setStep(1); return
     }
     let movimientos: Map<string, NonNullable<ReturnType<typeof movimientoProduccion>>>
     try {
       movimientos = new Map(cropsState.filter(c => Boolean(c.originalMovement) || registroIniciado(c)).map(c => {
-        const movimiento = c.originalMovement ?? movimientoProduccion(c, { fecha: date, unidadId: unitId, kgId, monedaId })
+        const movimiento = c.originalMovement ?? movimientoProduccion(c, { fecha: date, unidadId: unitId, kgId, manojoId, monedaId })
         if (!movimiento || validarMovimientoParaVisita(movimiento, date)) throw Error('Revisa los datos de producción.')
         return [c.id, movimiento] as const
       }))
@@ -547,7 +549,7 @@ export default function VisitRegisterPage() {
     const cropsCapture: CropCapture[] = cropsState.map(c => ({
       ...(c.cicloCultivoId ? { cicloCultivoId: c.cicloCultivoId } : {}),
       ...(movimientos.get(c.id) ? { movimientoReal: movimientos.get(c.id) } : {}),
-      name: c.name, stage: c.stage, quality: c.quality, plants: c.originalCrop?.plants ?? null,
+      name: c.name, stage: c.stage, quality: c.quality, plants: c.originalMovement ? (c.originalCrop?.plants ?? null) : null,
       ...(c.observacionesCultivo.trim() ? { observacionesCultivo: c.observacionesCultivo.trim() } : {}),
       findings: c.findings.map(f => ({ type: f.type, name: f.name, damage: f.damage })),
       ...(c.aplicaciones.length ? { aplicaciones: c.aplicaciones } : {}),
@@ -557,7 +559,7 @@ export default function VisitRegisterPage() {
       units: c.originalMovement ? (c.originalCrop?.units ?? null) : null,
       kg: c.originalMovement ? (c.originalCrop?.kg ?? null) : null,
       priceQ: c.originalMovement ? (c.originalCrop?.priceQ ?? null) : null,
-      priceUSD: c.originalMovement ? (c.originalCrop?.priceUSD ?? null) : null, priceBasis: c.priceBasis,
+      priceUSD: c.originalMovement ? (c.originalCrop?.priceUSD ?? null) : null, priceBasis: c.originalMovement ? (c.originalCrop?.priceBasis ?? c.priceBasis) : c.priceBasis,
     }))
     const payload: VisitCapture = {
       familyId: Number(familyId), date, status: type, timeSlot: turno,
@@ -715,13 +717,13 @@ export default function VisitRegisterPage() {
                 updateCrop(crop.id, { cicloCultivoId: found?.id ?? null, name: found?.cultivo.nombre ?? '',
                   ...(found?.id === crop.cicloCultivoId ? {} : {
                     stage: '', quality: '', findings: [], aplicaciones: [],
-                    plantasVendidas: '', perPlantUnits: '', perPlantKg: '', priceQ: '', priceBasis: 'unidad',
+                    plantasVendidas: '', perPlantUnits: '', perPlantKg: '', cantidadTotal: '', priceQ: '', priceBasis: 'kg',
                     observacionesCultivo: '', originalMovement: undefined, originalCrop: undefined,
                   }) })
               }}><option value="">Seleccionar siembra</option>
                 {availableCycles.filter(item => item.id === crop.cicloCultivoId || !cropsState.some(selected => selected.cicloCultivoId === item.id)).map(item => <option key={item.id} value={item.id}>{item.cultivo.nombre} · {item.huerto.nombre || `Huerto #${item.huertoId}`} · {item.fechaSiembra || item.fechaTrasplante || 'Sin fecha'} (#{item.id})</option>)}
               </select>
-            </FormField> : <SearchableSelect label="Planta (sin vincular)" id={`crop-name-${crop.id}`} value={crop.name} onChange={name => updateCrop(crop.id,{name, cicloCultivoId: null})} options={catalogOptions(crop.name && !catalogCrops.includes(crop.name) ? [...catalogCrops, crop.name] : catalogCrops)} />}
+            </FormField> : <SearchableSelect label="Planta (sin vincular)" id={`crop-name-${crop.id}`} value={crop.name} onChange={name => updateCrop(crop.id,{name, cicloCultivoId: null, cantidadTotal: '', plantasVendidas: '', perPlantUnits: '', perPlantKg: '', priceQ: '', priceBasis: 'kg', originalMovement: undefined, originalCrop: undefined})} options={catalogOptions(crop.name && !catalogCrops.includes(crop.name) ? [...catalogCrops, crop.name] : catalogCrops)} />}
             <FormField label="Etapa" id={`crop-stage-${crop.id}`}><select id={`crop-stage-${crop.id}`} className={input} value={crop.stage} onChange={e => updateCrop(crop.id,{stage:e.target.value})}><Options items={stages}/></select></FormField>
             <FormField label="Calidad" id={`crop-quality-${crop.id}`}><select id={`crop-quality-${crop.id}`} className={input} value={crop.quality} onChange={e=>updateCrop(crop.id,{quality:e.target.value})}><Options items={qualities}/></select></FormField>
           </div>
@@ -761,30 +763,42 @@ export default function VisitRegisterPage() {
               <p className="font-semibold text-slate-900 dark:text-white">Producción original conservada</p>
               {crop.originalMovement.cosecha && <p>Cosecha: {crop.originalMovement.cosecha.cantidad} · {crop.originalMovement.cosecha.fechaCosecha}</p>}
               {crop.originalMovement.venta && <p>Venta: {crop.originalMovement.venta.cantidad} · {crop.originalMovement.venta.fechaVenta} · Precio: Q {crop.originalMovement.venta.precioUnitario}</p>}
-              <Button type="button" variant="secondary" onClick={() => updateCrop(crop.id, { originalMovement: undefined })}>Editar producción</Button>
+              <Button type="button" variant="secondary" onClick={() => updateCrop(crop.id, { originalMovement: undefined, cantidadTotal: '', plantasVendidas: '', perPlantKg: '', perPlantUnits: '', priceQ: '', priceBasis: 'kg' })}>Editar producción</Button>
             </div> : <div className="mt-4 space-y-4 rounded-xl bg-slate-50/70 p-4 dark:bg-slate-800/40">
               <div className="grid gap-3 sm:grid-cols-2">
-                <FormField id={`plants-sold-${crop.id}`} label="Plantas Vendidas:">
-                  <input id={`plants-sold-${crop.id}`} className={input} type="number" min="1" step="1" value={crop.plantasVendidas}
-                    onChange={e => updateCrop(crop.id, { plantasVendidas: e.target.value })}/>
-                </FormField>
-                <FormField id={`perPlantKg-${crop.id}`} label="Por planta (kg)">
-                  <input id={`perPlantKg-${crop.id}`} className={input} type="number" min="0.001" step="0.001"
-                    value={crop.perPlantKg} onChange={e => updateCrop(crop.id, { perPlantKg: e.target.value })}/>
-                </FormField>
-                <FormField id={`price-basis-${crop.id}`} label="Precio por">
+                <FormField id={`price-basis-${crop.id}`} label="Unidad de medida">
                   <select id={`price-basis-${crop.id}`} className={input} value={crop.priceBasis}
-                    onChange={e => updateCrop(crop.id, { priceBasis: e.target.value as CropEntry['priceBasis'] })}>
-                    <option value="unidad">Unidad</option><option value="kg">Kilogramo</option>
+                    onChange={e => updateCrop(crop.id, { priceBasis: e.target.value as CropEntry['priceBasis'], cantidadTotal: '', plantasVendidas: '', perPlantUnits: '', perPlantKg: '', priceQ: '' })}>
+                    {crop.cantidadTotal === undefined && crop.priceBasis === 'unidad' && <option value="unidad">Unidad (borrador anterior)</option>}
+                    <option value="kg">{usaPesoPorPlanta(crop.name) ? 'Kilogramo (peso por planta)' : 'Kilogramo'}</option>
+                    <option value="manojo">Manojo</option>
                   </select>
                 </FormField>
-                <FormField id={`price-q-${crop.id}`} label={`Precio de venta (Q/${crop.priceBasis === 'kg' ? 'kg' : 'unidad'})`}>
+                {(crop.cantidadTotal === undefined || (crop.priceBasis === 'kg' && usaPesoPorPlanta(crop.name))) ? <>
+                  {crop.cantidadTotal === undefined && <p className="text-xs text-amber-700 sm:col-span-2 dark:text-amber-300">Borrador anterior: conserva el cálculo original. Cambia la unidad para usar el nuevo formulario.</p>}
+                  <FormField id={`plants-sold-${crop.id}`} label="Plantas vendidas">
+                    <input id={`plants-sold-${crop.id}`} className={input} type="number" inputMode="numeric" min="1" step="1" value={crop.plantasVendidas}
+                      onChange={e => updateCrop(crop.id, { plantasVendidas: e.target.value })}/>
+                  </FormField>
+                  {crop.cantidadTotal === undefined && crop.perPlantUnits !== '' && <FormField id={`old-units-${crop.id}`} label="Unidades por planta (borrador)">
+                    <input id={`old-units-${crop.id}`} className={input} type="number" min="0.001" step="0.001" value={crop.perPlantUnits} onChange={e => updateCrop(crop.id, { perPlantUnits: e.target.value })}/>
+                  </FormField>}
+                  <FormField id={`perPlantKg-${crop.id}`} label="Peso por planta (kg)">
+                    <input id={`perPlantKg-${crop.id}`} className={input} type="number" inputMode="decimal" min="0.001" step="0.001"
+                      value={crop.perPlantKg} onChange={e => updateCrop(crop.id, { perPlantKg: e.target.value })}/>
+                  </FormField>
+                  {crop.cantidadTotal !== undefined && <p className="self-center text-sm text-slate-600 dark:text-slate-300">Peso total: {crop.plantasVendidas && crop.perPlantKg ? Number((Number(crop.plantasVendidas) * Number(crop.perPlantKg)).toFixed(3)) : '—'} kg</p>}
+                </> : <FormField id={`quantity-${crop.id}`} label={crop.priceBasis === 'manojo' ? 'Cantidad de manojos' : 'Peso total (kg)'}>
+                  <input id={`quantity-${crop.id}`} className={input} type="number" inputMode={crop.priceBasis === 'manojo' ? 'numeric' : 'decimal'} min={crop.priceBasis === 'manojo' ? '1' : '0.001'} step={crop.priceBasis === 'manojo' ? '1' : '0.001'} value={crop.cantidadTotal}
+                    onChange={e => updateCrop(crop.id, { cantidadTotal: e.target.value })}/>
+                </FormField>}
+                <FormField id={`price-q-${crop.id}`} label={`Precio de venta (Q/${crop.priceBasis})`}>
                   <input id={`price-q-${crop.id}`} className={input} type="number" min="0.01" step="0.01" value={crop.priceQ}
                     onChange={e => updateCrop(crop.id, { priceQ: e.target.value })}/>
                 </FormField>
               </div>
               <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-3 dark:border-slate-700">
-                <span className="text-sm text-slate-600 dark:text-slate-300">Valor estimado:</span>
+                <span className="text-sm text-slate-600 dark:text-slate-300">Total de venta:</span>
                 <strong className="text-base text-slate-900 dark:text-white">Q {currencyTotal(crop)}</strong>
               </div>
             </div>}

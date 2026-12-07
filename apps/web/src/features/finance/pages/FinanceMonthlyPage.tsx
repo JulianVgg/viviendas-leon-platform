@@ -31,7 +31,7 @@ export default function FinanceMonthlyPage(){
     catch(e){setError(e instanceof Error?e.message:'No se pudo exportar.')}
     finally{setExporting(false)}
   }
-  return <main className="dashboard-page-enter mx-auto w-full max-w-7xl space-y-5 p-4 sm:p-6">
+  return <main className="dashboard-page-enter mx-auto w-full max-w-7xl min-w-0 space-y-5 p-0 sm:p-6">
     <PageMeta title="Informe mensual | Control financiero" description="Ingresos y egresos registrados"/>
     <PageHeader title="Informe mensual" description="Movimientos contables registrados por categoría" actions={<Button variant="secondary" disabled={!online} onClick={()=>setRevision(v=>v+1)}><RefreshCw size={16}/> Actualizar</Button>}/>
     <Card><CardBody className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

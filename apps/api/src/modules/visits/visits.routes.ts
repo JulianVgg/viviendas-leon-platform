@@ -124,7 +124,7 @@ function validate(input: unknown, operationId: unknown): { capturedAt?: string; 
       ...(c.production === true ? { origenProduccion: ORIGEN_ESTIMACION_VISITA } : {}),
       perPlantUnits: c.perPlantUnits ?? null, perPlantKg: c.perPlantKg ?? null,
       units: c.units ?? null, kg: c.kg ?? null, priceQ: c.priceQ ?? null,
-      priceUSD: c.priceUSD ?? null, priceBasis: c.priceBasis === 'kg' ? 'kg' : 'unidad',
+      priceUSD: c.priceUSD ?? null, priceBasis: c.priceBasis === 'kg' ? 'kg' : c.priceBasis === 'manojo' ? 'manojo' : 'unidad',
       findings: c.findings.map((finding: Record<string,unknown>) => ({
         type: finding.type, name: clean(finding.name,100), damage: clean(finding.damage,12),
       })),

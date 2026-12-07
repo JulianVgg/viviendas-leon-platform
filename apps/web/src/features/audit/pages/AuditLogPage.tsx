@@ -136,7 +136,7 @@ export default function AuditLogPage() {
       <div className="border-b border-gray-200 px-4 py-3 text-sm text-gray-600 dark:border-gray-800 dark:text-gray-300">{pagination.total.toLocaleString('es-GT')} operaciones en el período</div>
       {error && <p role="alert" className="p-4 text-sm text-red-600">{error}</p>}
       {loading ? <p role="status" className="p-6 text-sm">Consultando registros...</p> : rows.length === 0 && !error ? <p className="p-6 text-sm text-gray-500">No se encontraron operaciones con estos filtros.</p> : (
-        <div className="overflow-x-auto"><table className="w-full min-w-[800px] text-left text-sm">
+        <div className="min-w-0 max-w-full overflow-x-auto" tabIndex={0} role="region" aria-label="Bitácora, desplazamiento horizontal"><table className="w-full min-w-[800px] text-left text-sm">
           <thead className="bg-gray-50 text-xs uppercase text-gray-600 dark:bg-gray-800 dark:text-gray-300"><tr>
             <th scope="col" className="px-4 py-3">Fecha y hora</th><th scope="col" className="px-4 py-3">Usuario</th><th scope="col" className="px-4 py-3">Módulo</th><th scope="col" className="px-4 py-3">Acción</th><th scope="col" className="px-4 py-3">Registro</th><th scope="col" className="px-4 py-3">Resultado</th>
           </tr></thead><tbody className="divide-y divide-gray-100 dark:divide-gray-800">{rows.map((r) => {

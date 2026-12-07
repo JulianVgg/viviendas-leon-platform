@@ -145,7 +145,7 @@ export default function FinanceLedgerPage({tipo}:{tipo:FinanceType}){
     },'Transferencia interna registrada en ambas cuentas.')
   }
   if(!config)return <main className="p-6">Apartado no disponible.</main>
-  return <main className="dashboard-page-enter mx-auto w-full max-w-7xl space-y-5 p-4 sm:p-6">
+  return <main className="dashboard-page-enter mx-auto w-full max-w-7xl min-w-0 space-y-5 p-0 sm:p-6">
     <PageMeta title={`${config.title} | Control financiero`} description={config.detail}/>
     <PageHeader title={config.title} description={config.detail} actions={<Button variant="secondary" disabled={!online} onClick={refresh}><RefreshCw size={16}/> Actualizar</Button>}/>
     {!online && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Conéctate para consultar movimientos financieros.</p>}
@@ -159,7 +159,7 @@ export default function FinanceLedgerPage({tipo}:{tipo:FinanceType}){
           <label className="space-y-1 text-sm">Referencia (opcional, últimos dígitos)<input maxLength={40} className={input} value={accountDraft.referencia} onChange={e=>setAccountDraft(v=>({...v,referencia:e.target.value}))}/></label>
           <label className="space-y-1 text-sm">Saldo inicial (Q)<input required type="number" min="0" step="0.01" className={input} disabled={tipo==='fondos-medicos'} value={accountDraft.saldoInicial} onChange={e=>setAccountDraft(v=>({...v,saldoInicial:e.target.value}))}/></label>
           <label className="space-y-1 text-sm">Fecha de apertura<input required type="date" className={input} value={accountDraft.fechaApertura} onChange={e=>setAccountDraft(v=>({...v,fechaApertura:e.target.value}))}/></label>
-          <div className="sm:col-span-2 flex gap-2"><Button disabled={saving} type="submit">Guardar cuenta</Button><Button type="button" variant="secondary" onClick={()=>setAccountForm(false)}><X size={16}/> Cancelar</Button></div>
+          <div className="sm:col-span-2 flex flex-wrap gap-2"><Button disabled={saving} type="submit">Guardar cuenta</Button><Button type="button" variant="secondary" onClick={()=>setAccountForm(false)}><X size={16}/> Cancelar</Button></div>
         </form>}
         {!accounts.length?<p className="text-sm text-gray-500">Todavía no hay cuentas registradas en este apartado.</p>:<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{accounts.map(account=><button type="button" key={account.id} onClick={()=>{setAccountId(account.id);setPage(1);setMovementDraft(emptyMovement())}} className={`rounded-xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm motion-reduce:transform-none ${accountId===account.id?'border-brand-400 bg-brand-50/40':'border-gray-200 hover:border-brand-200 dark:border-gray-700'}`}>
           <span className="mb-2 flex items-center gap-2 text-sm font-semibold dark:text-white"><Building2 size={16}/>{account.nombre}</span>

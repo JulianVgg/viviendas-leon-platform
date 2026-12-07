@@ -302,7 +302,7 @@ export default function InstitutionalCalendarPage() {
           </div>
         </div>
         {vista==='mes' ? <div className="overflow-x-auto">
-          <div className="min-w-[650px]">
+          <div className="responsive-calendar min-w-0 md:min-w-[650px]">
             <div className="grid grid-cols-7 border-b border-gray-200 bg-gray-50 text-center text-xs font-semibold text-gray-400 dark:border-gray-800 dark:bg-gray-800/40">
               {weekNames.map(day => <div key={day} className="py-4">{day}</div>)}
             </div>
@@ -323,7 +323,8 @@ export default function InstitutionalCalendarPage() {
                     >
                       {cell.number}
                     </button>
-                    <div className="space-y-1">
+                    {dayEvents.length > 0 && <button type="button" className="calendar-mobile-count" aria-label={`Ver ${dayEvents.length} actividades del ${readableDate(cell.key)}`} onClick={() => setDayList(cell.key)}>{dayEvents.length}</button>}
+                    <div className="calendar-desktop-events space-y-1">
                       {dayEvents.slice(0, 3).map(event => (
                         <button
                           key={event.key}

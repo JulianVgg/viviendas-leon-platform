@@ -96,7 +96,7 @@ export default function FamilyGardensSection({ familyId, hasGardenProgram }: { f
           <div className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50/60 p-4 dark:border-gray-800 dark:bg-white/[0.03]"><div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300"><Leaf size={20} aria-hidden="true" /></div><div><p className="text-xl font-semibold tabular-nums text-gray-900 dark:text-white">{familyCycles.length}</p><p className="text-xs text-gray-500 dark:text-gray-400">Ciclos</p></div></div>
         </div>
 
-        <section aria-label="Huertos asociados" className="grid gap-4 xl:grid-cols-[0.95fr_1.05fr]">
+        <section aria-label="Huertos asociados" className="grid gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
           <div className="space-y-4">
             {familyGardens.map((garden) => <article key={garden.id} className={`overflow-hidden rounded-[1.45rem] border bg-white shadow-theme-xs transition-all dark:bg-gray-900 ${currentGarden?.id === garden.id ? 'border-brand-500 ring-1 ring-brand-500/20 dark:border-brand-500' : 'border-gray-200 dark:border-gray-800'}`}>
               <button type="button" onClick={() => { setSelectedGardenId(garden.id); setSelectedCycleId(null) }} className="block w-full text-left">

@@ -125,7 +125,7 @@ export default function HuertosPage() {
     {selectedGroup && <section key={selectedGroup} className="garden-view-enter mt-6" aria-label={`Huertos de ${groupName}`}>
       <ComponentCard title={`${groupName} · Huertos`} description="" actions={<Button type="button" variant="secondary" size="sm" onClick={() => chooseGroup(null)}><ArrowLeft size={16}/> Volver a categorías</Button>}>
         <div className="mb-5 flex flex-wrap items-center gap-3">
-          <label className="relative min-w-[220px] flex-1"><Search size={17} className="pointer-events-none absolute left-3 top-3.5 text-gray-400"/><input aria-label="Buscar huertos" value={query} maxLength={120} onChange={event => { setQuery(event.target.value); setPage(1) }} placeholder="Buscar huerto, familia o comunidad" className={`${formControlClassName} pl-10`}/></label>
+          <label className="relative min-w-0 basis-full flex-1 sm:min-w-[220px] sm:basis-auto"><Search size={17} className="pointer-events-none absolute left-3 top-3.5 text-gray-400"/><input aria-label="Buscar huertos" value={query} maxLength={120} onChange={event => { setQuery(event.target.value); setPage(1) }} placeholder="Buscar huerto, familia o comunidad" className={`${formControlClassName} pl-10`}/></label>
           <select aria-label="Estado" className={`${formControlClassName} w-full sm:w-44`} value={status} onChange={event => { setStatus(event.target.value as Status); setPage(1) }}><option value="TODOS">Todos los estados</option><option value="ACTIVO">Activos</option><option value="PLANIFICADO">Planificados</option><option value="INACTIVO">Inactivos</option></select>
           <Badge variant="neutral">{filtered.length} resultados</Badge>
         </div>

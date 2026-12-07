@@ -73,7 +73,7 @@ export default function VisitDetailDialog({ visit, onClose, extra }: { visit: Vi
             <span className="pointer-events-none absolute bottom-2 left-2 rounded bg-black/60 px-2 py-1 text-xs text-white">{actualIndex + 1} / {images.length}</span>
             <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-black/60 p-2 text-white">{zoom ? <Minimize2 size={15}/> : <Maximize2 size={15}/>}</span>
           </div>
-          {images.length > 1 && <div className="mt-3 flex items-center justify-between gap-2"><div className="flex max-w-[75%] gap-2 overflow-x-auto">{images.map((image, i) => <button type="button" key={image.key} aria-label={`Fotografía ${i+1}`} aria-pressed={i===actualIndex} onClick={() => {setIndex(i);setZoom(false)}} className={`size-14 shrink-0 overflow-hidden rounded-lg border-2 ${i===actualIndex ? 'border-brand-500' : 'border-slate-200 dark:border-slate-700'}`}><img src={image.url} alt="" className="size-full object-cover"/></button>)}</div><div className="flex gap-1"><Button type="button" size="sm" variant="secondary" onClick={()=>move(-1)} aria-label="Anterior"><ChevronLeft size={16}/></Button><Button type="button" size="sm" variant="secondary" onClick={()=>move(1)} aria-label="Siguiente"><ChevronRight size={16}/></Button></div></div>}
+          {images.length > 1 && <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><div className="flex min-w-0 max-w-full gap-2 overflow-x-auto sm:max-w-[75%]">{images.map((image, i) => <button type="button" key={image.key} aria-label={`Fotografía ${i+1}`} aria-pressed={i===actualIndex} onClick={() => {setIndex(i);setZoom(false)}} className={`size-14 shrink-0 overflow-hidden rounded-lg border-2 ${i===actualIndex ? 'border-brand-500' : 'border-slate-200 dark:border-slate-700'}`}><img src={image.url} alt="" className="size-full object-cover"/></button>)}</div><div className="flex gap-1"><Button type="button" size="sm" variant="secondary" onClick={()=>move(-1)} aria-label="Anterior"><ChevronLeft size={16}/></Button><Button type="button" size="sm" variant="secondary" onClick={()=>move(1)} aria-label="Siguiente"><ChevronRight size={16}/></Button></div></div>}
         </Section>}
         <Section title="Evaluación técnica" icon={<Leaf size={17}/> }>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
@@ -99,7 +99,11 @@ export default function VisitDetailDialog({ visit, onClose, extra }: { visit: Vi
             {crop.movimientoReal && <div className="mt-2 rounded-lg border border-slate-200 p-3 text-xs dark:border-slate-700">
               <p className="font-semibold">Movimiento real · {pending ? 'Pendiente de sincronización' : 'Confirmado en Producción'}</p>
               {crop.movimientoReal.cosecha && <p>Cosecha: {crop.movimientoReal.cosecha.cantidad} · {crop.movimientoReal.cosecha.fechaCosecha}</p>}
-              {crop.movimientoReal.venta && <p>Venta: {crop.movimientoReal.venta.cantidad} · {crop.movimientoReal.venta.fechaVenta}</p>}
+              {crop.movimientoReal.venta && <>
+                <p>Venta: {crop.movimientoReal.venta.cantidad} {crop.priceBasis === 'manojo' ? 'manojos' : crop.priceBasis === 'kg' ? 'kg' : 'unidades'} · {dateLabel(crop.movimientoReal.venta.fechaVenta)}</p>
+                <p>Precio: Q {crop.movimientoReal.venta.precioUnitario}</p>
+                {crop.movimientoReal.venta.observaciones && <p className="break-words">{crop.movimientoReal.venta.observaciones}</p>}
+              </>}
               {canReadHarvest && !pending && <Link to="/gestion-agricola/huertos" className="underline text-brand-600">Ver huertos</Link>}
             </div>}
             {filled(crop.observacionesCultivo) && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-200">{crop.observacionesCultivo}</p>}

@@ -59,11 +59,11 @@ export default function Dialog({ open, title, description, onClose, children, ac
       if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose()
     }}
   >
-    <div className="flex items-start justify-between gap-4 border-b border-slate-100 p-5 sm:p-6 dark:border-slate-800">
+    <div className="flex items-start justify-between gap-2 border-b border-slate-100 p-3 sm:gap-4 sm:p-6 dark:border-slate-800">
       <div className="min-w-0 break-words"><h2 id={titleId} className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h2>{description && <p id={descriptionId} className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">{description}</p>}</div>
       <Button ref={closeButtonRef} type="button" variant="ghost" size="sm" className="shrink-0" aria-label="Cerrar diálogo" onClick={onClose}>Cerrar</Button>
     </div>
-    <div className="p-5 sm:p-6">{children}</div>
-    {actions && <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50 p-5 sm:flex-row sm:flex-wrap sm:justify-end sm:p-6 dark:border-slate-800 dark:bg-white/5">{actions}</div>}
+    <div className="min-w-0 p-3 sm:p-6">{children}</div>
+    {actions && <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50 p-3 sm:gap-3 sm:flex-row sm:flex-wrap sm:justify-end sm:p-6 dark:border-slate-800 dark:bg-white/5">{actions}</div>}
   </dialog>, document.body)
 }

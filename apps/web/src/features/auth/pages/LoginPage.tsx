@@ -107,8 +107,8 @@ export default function LoginPage() {
   return (
     <div className={`flex min-h-dvh bg-white dark:bg-slate-950 ${saliendo ? 'login-screen-exit' : ''}`}>
       {/* Logotipo visible también en móviles; acceso y sesión intactos. */}
-      <main className="flex w-full items-center justify-center px-6 py-12 lg:w-1/2">
-        <div className="login-form-enter w-full max-w-md">
+      <main className="flex w-full min-w-0 items-center justify-center px-4 py-8 sm:px-6 sm:py-12 lg:w-1/2">
+        <div className="login-form-enter w-full min-w-0 max-w-md">
           <div className="mb-10 flex items-center gap-3 lg:hidden">
             <BrandMark decorative className="size-12 shadow-theme-sm" />
             <div><p className="text-lg font-bold text-slate-900 dark:text-white">ViviendasLeón</p><p className="text-xs text-slate-500 dark:text-slate-400">Sustaining Rural Communities</p></div>

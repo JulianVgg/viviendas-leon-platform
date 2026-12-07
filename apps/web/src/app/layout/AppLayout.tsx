@@ -29,11 +29,11 @@ function LayoutContent() {
       </a>
       <AppSidebar />
       <Backdrop />
-      <div inert={isMobileOpen} className={cn('min-w-0 flex-1 transition-[margin] duration-300 ease-in-out motion-reduce:transition-none', isExpanded || isHovered ? 'xl:ms-72.5' : 'xl:ms-22.5')}>
+      <div inert={isMobileOpen} className={cn('min-w-0 max-w-full flex-1 transition-[margin] duration-300 ease-in-out motion-reduce:transition-none', isExpanded || isHovered ? 'xl:ms-72.5' : 'xl:ms-22.5')}>
         <AppHeader />
         <ConnectivitySyncBridge />
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-screen-2xl p-4 outline-none md:p-6 xl:p-8">
-          <div key={pathname} className={volviendoAlDashboard ? undefined : "page-route-enter"}>
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-screen-2xl min-w-0 p-3 outline-none sm:p-4 md:p-6 xl:p-8">
+          <div key={pathname} className={cn("app-route-content min-w-0 max-w-full", !volviendoAlDashboard && "page-route-enter")}>
             {usuario && !canViewPath(usuario, pathname) ? (
               <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
                 <h1 className="text-lg font-semibold">Acceso restringido</h1>

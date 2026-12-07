@@ -463,3 +463,35 @@
 }
 .garden-view-enter { animation: garden-view-reveal 210ms cubic-bezier(.2,.8,.25,1) both; }
 @media (prefers-reduced-motion: reduce) { .garden-view-enter { animation: none; } }
+
+/* FIX34: evitar que el ancho intrínseco de un formulario, tabla o gráfico
+   expanda la página. Las tablas anchas conservan su desplazamiento propio. */
+.calendar-mobile-count { display: none; }
+@media (max-width: 767px) {
+  .app-route-content, .app-route-content > *, .app-route-content :where(section, article, form, fieldset, main, header, aside, .grid, .flex) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .app-route-content :where(.grid, .flex) > *, dialog :where(.grid, .flex) > * { min-width: 0; }
+  .app-route-content :where(input:not([type=checkbox]):not([type=radio]), select, textarea),
+  dialog :where(input:not([type=checkbox]):not([type=radio]), select, textarea) {
+    min-width: 0; max-width: 100%; font-size: 16px;
+  }
+  .app-route-content :where(h1, h2, h3, p, dd, label), dialog :where(h2, h3, p, label) { overflow-wrap: anywhere; }
+  .app-route-content :where(.overflow-x-auto, .overflow-auto), dialog :where(.overflow-x-auto, .overflow-auto) {
+    min-width: 0; max-width: 100%; overscroll-behavior-inline: contain;
+  }
+  .app-route-content :where(img, video, canvas) { max-width: 100%; }
+  /* La cuadrícula mensual ya no tiene un ancho mínimo de 560/650 px.
+     El contador táctil abre todas las actividades del día, sin recortarlas. */
+  .responsive-calendar { width: 100%; min-width: 0; }
+  .responsive-calendar > .grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .responsive-calendar > .grid > * { min-width: 0; padding-inline: 2px; }
+  .responsive-calendar > .grid:first-child > * { font-size: 10px; padding-block: 8px; text-align: center; }
+  .responsive-calendar > .grid:nth-child(2) > div { min-height: 64px; padding-block: 3px; }
+  .responsive-calendar > .grid:nth-child(2) > div > :first-child { margin: 0 auto 2px; display: flex; max-width: 100%; }
+  .calendar-desktop-events { display: none; }
+  .calendar-mobile-count { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 30px; border-radius: 5px; background: var(--color-brand-100); color: var(--color-brand-800); font-size: 12px; font-weight: 700; }
+  .dark .calendar-mobile-count { background: var(--color-brand-900); color: var(--color-brand-200); }
+  .app-route-content .apexcharts-canvas { max-width: 100%; }
+}

@@ -78,7 +78,7 @@ export default function FamilyCoordinatesPanel({ family, onRefresh }: { family: 
         <label className="text-sm font-medium">Longitud
           <input aria-label="Longitud de la familia" type="text" inputMode="decimal" className="mt-1 w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 dark:border-slate-700" value={longitude} onChange={(event) => setLongitude(event.target.value)} placeholder="-90.500000" />
         </label>
-        <div className="flex gap-2 sm:col-span-2">
+        <div className="flex flex-wrap gap-2 sm:col-span-2">
           <Button type="button" disabled={!online || saving} onClick={() => void save()}>{saving ? 'Guardando...' : 'Guardar ubicación'}</Button>
           <Button type="button" variant="secondary" disabled={saving} onClick={() => { setEditing(false); setError(''); setLatitude(coords?.latitud == null ? '' : String(coords.latitud)); setLongitude(coords?.longitud == null ? '' : String(coords.longitud)) }}>Cancelar</Button>
         </div>

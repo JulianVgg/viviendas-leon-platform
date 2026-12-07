@@ -30,10 +30,10 @@ export function estimatedSaleQ(entry: ProductionEntry): number | null {
 
 /** Solo valorización orientativa de una captura: no representa ingresos por ventas. */
 export function valorEstimadoCapturaQ(crop: {
-  production: boolean; priceBasis: 'unidad' | 'kg';
+  production: boolean; priceBasis: 'unidad' | 'kg' | 'manojo';
   priceQ: number | null; units: number | null; kg: number | null
 }): number | null {
-  if (crop.production !== true || crop.priceQ === null || !Number.isFinite(crop.priceQ) || crop.priceQ < 0) return null
+  if (crop.priceBasis === 'manojo' || crop.production !== true || crop.priceQ === null || !Number.isFinite(crop.priceQ) || crop.priceQ < 0) return null
   const quantity = crop.priceBasis === 'kg' ? crop.kg : crop.units
   if (quantity === null || !Number.isFinite(quantity) || quantity < 0) return null
   const amount = quantity * crop.priceQ

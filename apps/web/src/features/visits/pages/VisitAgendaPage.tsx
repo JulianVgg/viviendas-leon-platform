@@ -343,7 +343,7 @@ export default function VisitAgendaPage() {
             <Button type="button" size="sm" variant="secondary" onClick={()=>setMonth(new Date(new Date().getFullYear(),new Date().getMonth(),1))}>Hoy</Button>
             <Button type="button" size="sm" variant="secondary" onClick={()=>move(1)} aria-label="Mes siguiente"><ChevronRight size={16}/></Button></div>
         </header>
-        <div className="overflow-x-auto"><div className="min-w-[560px]">
+        <div className="overflow-x-auto"><div className="responsive-calendar min-w-0 md:min-w-[560px]">
           <div className="grid grid-cols-7 border-b border-gray-200 bg-gray-50 text-center text-xs font-semibold text-gray-500 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-400">{weekdays.map(day=><span key={day} className="py-3">{day}</span>)}</div>
           <div className="grid grid-cols-7">{cells.map((cell,index) => {
             const daily = eventosVisibles.get(cell.key) ?? []
@@ -354,7 +354,8 @@ export default function VisitAgendaPage() {
                 disabled={cell.key < today}
                 aria-label={cell.key < today ? `Día ${cell.key}` : `Agendar actividad el ${cell.key}`}
                 className={`mb-2 inline-flex size-7 items-center justify-center rounded-full text-xs font-semibold focus-visible:outline-2 focus-visible:outline-brand-500 ${cell.key < today ? 'cursor-default text-gray-400 dark:text-gray-500' : 'hover:bg-brand-100'} ${cell.key===today?'bg-brand-500 text-white':cell.currentMonth?'text-gray-800 dark:text-gray-200':'text-gray-400'}`}>{cell.date}</button>
-              <div className="space-y-1">
+              {daily.length > 0 && <button type="button" className="calendar-mobile-count" aria-label={`Ver ${daily.length} actividades del ${dateLabel(cell.key)}`} onClick={() => setExpandedDay(cell.key)}>{daily.length}</button>}
+              <div className="calendar-desktop-events space-y-1">
                 {daily.slice(0,3).map(event => <button key={event.key} type="button"
                   onClick={() => event.training ? setCapacitacionAbierta(event.training) : event.invitation ? setEventoAbierto(event.invitation.eventoId) : event.visit ? setSelected(event.visit) : event.followup && openFollowUp(event.followup)}
                   onDoubleClick={e => e.stopPropagation()}

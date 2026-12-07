@@ -59,6 +59,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Mantener el bundle principal disponible sin conexion.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         globPatterns: [
           '**/*.{js,css,html,ico,png,svg,webp,woff,woff2}',

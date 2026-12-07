@@ -33,7 +33,7 @@ export type CropCapture = {
   production: boolean; origenProduccion?: 'ESTIMACION_VISITA' // Capturas antiguas no incluyen el marcador.
   perPlantUnits: number | null; perPlantKg: number | null
   units: number | null; kg: number | null; priceQ: number | null; priceUSD: number | null
-  priceBasis: 'unidad' | 'kg'
+  priceBasis: 'unidad' | 'kg' | 'manojo'
 }
 export type VisitCapture = {
   familyId: number; date: string; status: 'PROGRAMADA' | 'REALIZADA'; capturedAt?: string; timeSlot?: VisitTimeSlot

@@ -61,7 +61,7 @@ export default function FinanceDashboardPage() {
     { titulo: 'Fondos médicos', ruta: '/finanzas/fondos-medicos', Icono: HeartPulse },
     { titulo: 'Informe mensual', ruta: '/finanzas/informe-mensual', Icono: FileText },
   ].filter(item => usuario && canViewPath(usuario, item.ruta))
-  return <main className="dashboard-page-enter mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6">
+  return <main className="dashboard-page-enter mx-auto w-full max-w-7xl min-w-0 space-y-6 p-0 sm:p-6">
     <PageMeta title="Inicio contable | Viviendas León" description="Situación financiera y movimientos registrados"/>
     <header className={`${tarjeta} dashboard-welcome-card relative overflow-hidden px-6 py-7 sm:px-8`}>
       <h1 className="relative text-2xl font-semibold text-gray-900 dark:text-white sm:text-3xl">{saludoGuatemala(ahora)}{usuario?.nombre ? <>, <span className="text-brand-600 dark:text-brand-300">{usuario.nombre.trim()}</span></> : null}</h1>

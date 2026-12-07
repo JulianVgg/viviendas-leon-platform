@@ -127,7 +127,7 @@ export default function HuertoDetallePage() {
     {!loading && error && <Alert variant="error" title="No se pudo cargar">{error}</Alert>}
 
     {!loading && !error && garden && <div className="space-y-6">
-      <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         <Card>
           <CardBody className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
